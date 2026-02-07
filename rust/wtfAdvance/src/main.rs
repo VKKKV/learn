@@ -2456,16 +2456,202 @@
 
 // `i` 拥有最长的生命周期，因为它的作用域完整的包含了 `borrow1` 和 `borrow2` 。
 // 而 `borrow1` 和 `borrow2` 的生命周期并无关联，因为它们的作用域没有重叠
-fn main() {
-    let i = 3;
-    {
-        let borrow1 = &i; // `borrow1` 生命周期开始. ──┐
-        //                                                │
-        println!("borrow1: {}", borrow1); //              │
-    } // `borrow1` 生命周期结束. ──────────────────────────────────┘
-    {
-        let borrow2 = &i;
+// fn main() {
+//     let i = 3;
+//     {
+//         let borrow1 = &i; // `borrow1` 生命周期开始. ──┐
+//         //                                                │
+//         println!("borrow1: {}", borrow1); //              │
+//     } // `borrow1` 生命周期结束. ──────────────────────────────────┘
+//     {
+//         let borrow2 = &i;
+//
+//         println!("borrow2: {}", borrow2);
+//     }
+// }
 
-        println!("borrow2: {}", borrow2);
-    }
-}
+/* 添加合适的生命周期标注，让下面的代码工作 */
+// fn longest<'a>(x:&'a str, y: &'a str) ->&'a str {
+//     if x.len() > y.len() {
+//         x
+//     } else {
+//         y
+//     }
+// }
+//
+// fn main() {}
+
+/* 使用三种方法修复下面的错误  */
+// fn invalid_output() -> String {
+//     String::from("foo")
+// }
+/* 使用三种方法修复下面的错误  */
+// fn invalid_output() -> &'static str {
+//     "foo"
+// }
+// fn invalid_output<'a>(s: &'a String) -> &'a String {
+//     s
+// }
+// fn main() {}
+
+// `print_refs` 有两个引用参数，它们的生命周期 `'a` 和 `'b` 至少得跟函数活得一样久
+// fn print_refs<'a, 'b>(x: &'a i32, y: &'b i32) {
+//     println!("x is {} and y is {}", x, y);
+// }
+//
+// /* 让下面的代码工作 */
+// fn failed_borrow<'a>() {
+//     let _x = 12;
+//
+//     // ERROR: `_x` 活得不够久does not live long enough
+//     let y: &i32 = &_x;
+//
+//     // 在函数内使用 `'a` 将会报错，原因是 `&_x` 的生命周期显然比 `'a` 要小
+//     // 你不能将一个小的生命周期强转成大的
+// }
+//
+// fn main() {
+//     let (four, nine) = (4, 9);
+//
+//     print_refs(&four, &nine);
+//     // 这里，four 和 nice 的生命周期必须要比函数 print_refs 长
+//
+//     failed_borrow();
+//     // `failed_borrow`  没有传入任何引用去限制生命周期 `'a`，因此，此时的 `'a` 生命周期是没有任何限制的，它默认是 `'static`
+// }
+
+/* 增加合适的生命周期标注，令代码正常工作 */
+
+// `i32` 的引用必须比 `Borrowed` 活得更久
+/* 增加合适的生命周期标注，令代码正常工作 */
+// #[derive(Debug)]
+// struct Borrowed<'a>(&'a i32);
+//
+// #[derive(Debug)]
+// struct NamedBorrowed<'a> {
+//     x: &'a i32,
+//     y: &'a i32,
+// }
+//
+// #[derive(Debug)]
+// enum Either<'a> {
+//     Num(i32),
+//     Ref(&'a i32),
+// }
+//
+// fn main() {
+//     let x = 18;
+//     let y = 15;
+//
+//     let single = Borrowed(&x);
+//     let double = NamedBorrowed { x: &x, y: &y };
+//     let reference = Either::Ref(&x);
+//     let number    = Either::Num(y);
+//
+//     println!("x is borrowed in {:?}", single);
+//     println!("x and y are borrowed in {:?}", double);
+//     println!("x is borrowed in {:?}", reference);
+//     println!("y is *not* borrowed in {:?}", number);
+// }
+
+/* 让代码工作 */
+
+// #[derive(Debug)]
+// struct NoCopyType {}
+//
+// #[derive(Debug)]
+// struct Example<'a> {
+//     a: &'a u32,
+//     b: &'a NoCopyType,
+// }
+//
+// fn main() {
+//     let var_a = 35;
+//     let example: Example;
+//
+//     let var_b = NoCopyType {};
+//     {
+//         /* 修复错误 */
+//         example = Example {
+//             a: &var_a,
+//             b: &var_b,
+//         };
+//     }
+//
+//     println!("(Success!) {:?}", example);
+// }
+
+// #[derive(Debug)]
+// struct NoCopyType {}
+//
+// #[derive(Debug)]
+// #[allow(dead_code)]
+// struct Example<'a, 'b> {
+//     a: &'a u32,
+//     b: &'b NoCopyType,
+// }
+//
+// /* 修复函数的签名 */
+// fn fix_me<'a>(foo: &'a Example) -> &'a NoCopyType {
+//     foo.b
+// }
+//
+// fn main() {
+//     let no_copy = NoCopyType {};
+//     let example = Example { a: &1, b: &no_copy };
+//     fix_me(&example);
+//     println!("Success!")
+// }
+
+/* 添加合适的生命周期让下面代码工作 */
+// struct ImportantExcerpt<'a> {
+//     part: &'a str,
+// }
+//
+// impl<'a> ImportantExcerpt<'a> {
+//     fn level(&'a self) -> i32 {
+//         3
+//     }
+// }
+//
+// fn main() {}
+
+//&'static and T: 'static
+
+/* 使用两种方法填空 */
+// fn main() {
+//     // let v = "hello";
+//     let v = Box::leak(String::from("hello").into_boxed_str());
+//     need_static(v);
+//
+//     println!("Success!")
+// }
+//
+// fn need_static(r : &'static str) {
+//     assert_eq!(r, "hello");
+// }
+
+// #[derive(Debug)]
+// struct Config {
+//     a: String,
+//     b: String,
+// }
+// static mut config: Option<&mut Config> = None;
+//
+// /* 让代码工作，但不要修改函数的签名 */
+// fn init() -> Option<&'static mut Config> {
+//     Some(Box::leak(Box::new(Config {
+//         a: "A".to_string(),
+//         b: "B".to_string(),
+//     })))
+// }
+//
+// fn main() {
+//     unsafe {
+//         config = init();
+//
+//         println!("{:?}", config)
+//     }
+// }
+
+
