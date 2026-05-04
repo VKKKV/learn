@@ -1,55 +1,51 @@
 //
-// You can also make pointers to multiple items without using a slice.
+// 你也可以在不使用切片的情况下创建指向多个项的指针。
 //
 //     var foo: [4]u8 = [4]u8{ 1, 2, 3, 4 };
 //     var foo_slice: []u8 = foo[0..];
 //     var foo_ptr: [*]u8 = &foo;
 //     var foo_slice_from_ptr: []u8 = foo_ptr[0..4];
 //
-// The difference between foo_slice and foo_ptr is that the slice has
-// a known length. The pointer doesn't. It is up to YOU to keep track
-// of the number of u8s foo_ptr points to!
+// foo_slice 和 foo_ptr 之间的区别在于切片具有已知长度，而指针没有。
+// 你需要 *自己* 跟踪 foo_ptr 指向的 u8 数量！
 //
 const std = @import("std");
 
 pub fn main() void {
-    // Take a good look at the array type to which we're coercing
-    // the zen12 string (the REAL nature of strings will be
-    // revealed when we've learned some additional features):
+    // 仔细看看我们强制转换 zen12 字符串的数组类型
+    // （当我们学习了一些额外特性后，字符串的 *真实* 本质将被揭晓）：
     const zen12: *const [21]u8 = "Memory is a resource.";
     //
-    //   It would also have been valid to coerce to a slice:
+    //   将其强制转换为切片也是有效的：
     //         const zen12: []const u8 = "...";
     //
-    // Now let's turn this into a "many-item pointer":
+    // 现在让我们把它变成一个“多项指针”（many-item pointer）：
     const zen_manyptr: [*]const u8 = zen12;
 
-    // It's okay to access zen_manyptr just like an array or slice as
-    // long as you keep track of the length yourself!
+    // 只要你自己跟踪长度，就像访问数组或切片一样访问 zen_manyptr 是没问题的！
     //
-    // A "string" in Zig is a pointer to an array of const u8 values
-    // (or a slice of const u8 values, as we saw above). So, we could
-    // treat a "many-item pointer" of const u8 as a string as long as
-    // we can CONVERT IT TO A SLICE. (Hint: we do know the length!)
+    // Zig 中的“字符串”是指向 const u8 值数组的指针（或者是 const u8 值的切片，如上所述）。
+    // 因此，只要我们能将 const u8 的“多项指针” *转换为切片*，
+    // 我们就可以将其视为字符串。（提示：我们确实知道长度！）
     //
-    // Please fix this line so the print statement below can print it:
+    // 请修复这一行，以便下面的打印语句可以打印它：
     const zen12_string: []const u8 = zen_manyptr[0..21];
 
-    // Here's the moment of truth!
+    // 见证奇迹的时刻到了！
     std.debug.print("{s}\n", .{zen12_string});
 }
 //
-// Are all of these pointer types starting to get confusing?
+// 这些指针类型是不是开始让你感到困惑了？
 //
-//     FREE ZIG POINTER CHEATSHEET! (Using u8 as the example type.)
+//     免费的 ZIG 指针速查表！（以 u8 为例。）
 //   +---------------+----------------------------------------------+
-//   |  u8           |  one u8                                      |
-//   |  *u8          |  pointer to one u8                           |
-//   |  [2]u8        |  two u8s                                     |
-//   |  [*]u8        |  pointer to unknown number of u8s            |
-//   |  [*]const u8  |  pointer to unknown number of immutable u8s  |
-//   |  *[2]u8       |  pointer to an array of 2 u8s                |
-//   |  *const [2]u8 |  pointer to an immutable array of 2 u8s      |
-//   |  []u8         |  slice of u8s                                |
-//   |  []const u8   |  slice of immutable u8s                      |
+//   |  u8           |  一个 u8                                     |
+//   |  *u8          |  指向一个 u8 的指针                          |
+//   |  [2]u8        |  两个 u8                                     |
+//   |  [*]u8        |  指向未知数量 u8 的指针                      |
+//   |  [*]const u8  |  指向未知数量不可变 u8 的指针                |
+//   |  *[2]u8       |  指向一个包含 2 个 u8 的数组的指针           |
+//   |  *const [2]u8 |  指向一个包含 2 个 u8 的不可变数组的指针     |
+//   |  []u8         |  u8 切片                                     |
+//   |  []const u8   |  不可变 u8 切片                              |
 //   +---------------+----------------------------------------------+

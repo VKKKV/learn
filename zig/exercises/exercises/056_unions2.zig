@@ -1,10 +1,8 @@
 //
-// It is really quite inconvenient having to manually keep track
-// of the active field in our union, isn't it?
+// 手动跟踪联合体中的活动字段真的很不方便，不是吗？
 //
-// Thankfully, Zig also has "tagged unions", which allow us to
-// store an enum value within our union representing which field
-// is active.
+// 幸好，Zig 还有“标记联合体”（tagged unions），它允许我们在联合体内部存储一个枚举值，
+// 用于表示哪个字段是活动的。
 //
 //     const FooTag = enum{ small, medium, large };
 //
@@ -14,8 +12,7 @@
 //         large: u64,
 //     };
 //
-// Now we can use a switch directly on the union to act on the
-// active field:
+// 现在我们可以直接对联合体使用 switch 来操作活动字段：
 //
 //     var f = Foo{ .small = 10 };
 //
@@ -25,8 +22,7 @@
 //         .large => |my_large| do_something(my_large),
 //     }
 //
-// Let's make our Insects use a tagged union (Doctor Zoraptera
-// approves).
+// 让我们让昆虫使用标记联合体（Zoraptera 博士批准了）。
 //
 const std = @import("std");
 
@@ -43,7 +39,7 @@ pub fn main() void {
 
     std.debug.print("Insect report! ", .{});
 
-    // Could it really be as simple as just passing the union?
+    // 真的就像传递联合体这么简单吗？
     printInsect(ant);
     printInsect(bee);
 
@@ -57,8 +53,7 @@ fn printInsect(insect: Insect) void {
     }
 }
 
-// By the way, did unions remind you of optional values and errors?
-// Optional values are basically "null unions" and errors use "error
-// union types". Now we can add our own unions to the mix to handle
-// whatever situations we might encounter:
+// 顺便问一下，联合体有没有让你想起可选值和错误？
+// 可选值基本上是 “null 联合体”，而错误使用的是 “错误联合类型”。
+// 现在我们可以添加我们自己的联合体来处理可能遇到的任何情况：
 //          union(Tag) { value: u32, toxic_ooze: void }

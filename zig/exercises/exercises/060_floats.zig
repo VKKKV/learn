@@ -1,97 +1,72 @@
 //
-// Zig has support for IEEE-754 floating-point numbers in these
-// specific sizes: f16, f32, f64, f80, and f128. Floating point
-// literals may be written in the same ways as integers but also
-// in scientific notation:
+// Zig 支持以下特定大小的 IEEE-754 浮点数：f16、f32、f64、f80 和 f128。
+// 浮点字面量的编写方式可以与整数相同，也可以使用科学计数法：
 //
 //     const a1: f32 = 1200;       //    1,200
 //     const a2: f32 = 1.2e+3;     //    1,200
 //     const b1: f32 = -500_000.0; // -500,000
 //     const b2: f32 = -5.0e+5;    // -500,000
 //
-// Hex floats can't use the letter 'e' because that's a hex
-// digit, so we use a 'p' instead:
+// 十六进制浮点数不能使用字母 'e'，因为那是一个十六进制数字，所以我们改用 'p'：
 //
-//     const hex: f16 = 0x2A.F7p+3; // Wow, that's arcane!
+//     const hex: f16 = 0x2A.F7p+3; // 哇，这真晦涩！
 //
-// Be sure to use a float type that is large enough to store your
-// value (both in terms of significant digits and scale).
-// Rounding may or may not be okay, but numbers which are too
-// large or too small become inf or -inf (positive or negative
-// infinity)!
+// 确保使用足够大的浮点类型来存储你的值（无论是有效数字还是规模）。
+// 舍入可能可以接受，也可能不行，但太大或太小的数字会变成 inf 或 -inf（正无穷大或负无穷大）！
 //
-//     const pi: f16 = 3.1415926535;   // rounds to 3.140625
-//     const av: f16 = 6.02214076e+23; // Avogadro's inf(inity)!
+//     const pi: f16 = 3.1415926535;   // 舍入到 3.140625
+//     const av: f16 = 6.02214076e+23; // 阿伏伽德罗的无穷大！
 //
-// When performing math operations with numeric literals, ensure
-// the types match. Zig does not perform unsafe type coercions
-// behind your back:
+// 执行带数值字面量的数学运算时，请确保类型匹配。Zig 不会在背后执行不安全的类型强制转换：
 //
-//    var foo: f16 = 5; // NO ERROR
+//    var foo: f16 = 5; // 正确
 //
-//    var foo: u16 = 5; // A literal of a different type
-//    var bar: f16 = foo; // ERROR
+//    var foo: u16 = 5; // 不同类型的字面量
+//    var bar: f16 = foo; // 错误
 //
-// Please fix the two float problems with this program and
-// display the result as a whole number.
+// 请修复此程序中的两个浮点问题，并将结果显示为整数。
 
 const print = @import("std").debug.print;
 
 pub fn main() void {
-    // The approximate weight of the Space Shuttle upon liftoff
-    // (including boosters and fuel tank) was 4,480,000 lb.
+    // 航天飞机起飞时的近似重量（包括助推器和燃料箱）为 4,480,000 磅。
     //
-    // We'll convert this weight from pounds to metric units at a
-    // conversion of 0.453592 kg to the pound.
-    const shuttle_weight: f16 = 0.453592 * 4480e3;
+    // 我们将以 1 磅兑 0.453592 公斤的转换率将此重量从磅转换为公制单位。
+    const shuttle_weight: f32 = 0.453592 * 4480e3;
 
-    // By default, float values are formatted in standard decimal
-    // notation. Experiment with '{d}' and '{d:.3}' to see how
-    // decimal formatting works, or try '{e}' and '{e:.3}' for
-    // scientific notation.
-    // NOTE: The weight of the shuttle is a huge number, a scientific notation
-    // may be more appropriate.
+    // 默认情况下，浮点值以标准十进制表示法进行格式化。尝试使用 '{d}' 和 '{d:.3}' 
+    // 看看十进制格式化是如何工作的，或者尝试使用 '{e}' 和 '{e:.3}' 进行科学计数法格式化。
+    // 注意：航天飞机的重量是一个巨大的数字，科学计数法可能更合适。
     print("Shuttle liftoff weight: {d:.0} metric tons\n", .{shuttle_weight / 1e3});
 }
 
-// Floating further:
+// 进一步漂浮（更深一步）：
 //
-// As an example, Zig's f16 is a IEEE 754 "half-precision" binary
-// floating-point format ("binary16"), which is stored in memory
-// like so:
+// 例如，Zig 的 f16 是 IEEE 754 “半精度”二进制浮点格式（“binary16”），
+// 它在内存中像这样存储：
 //
 //         0 1 0 0 0 0 1 0 0 1 0 0 1 0 0 0
 //         | |-------| |-----------------|
-//         |  exponent     significand
+//         |    指数        尾数 (significand)
 //         |
-//          sign
+//       符号 (sign)
 //
-// This example is the decimal number 3.140625, which happens to
-// be the closest representation of Pi we can make with an f16
-// due to the way IEEE-754 floating points store digits:
+// 这个例子是十进制数 3.140625，由于 IEEE-754 浮点数存储数字的方式，
+// 这恰好是我们能用 f16 表示的圆周率 Pi 的最接近表示：
 //
-//   * Sign bit 0 makes the number positive.
-//   * Exponent bits 10000 are a scale of 16.
-//   * Significand bits 1001001000 are the decimal value 584.
+//   * 符号位 0 使数字为正。
+//   * 指数位 10000 是 16 的倍率。
+//   * 尾数位 1001001000 是十进制值 584。
 //
-// IEEE-754 saves space by modifying these values: the value
-// 01111 is always subtracted from the exponent bits (in our
-// case, 10000 - 01111 = 1, so our exponent is 2^1) and our
-// significand digits become the decimal value _after_ an
-// implicit 1 (so 1.1001001000 or 1.5703125 in decimal)! This
-// gives us:
+// IEEE-754 通过修改这些值来节省空间：总是从指数位减去 01111（在我们的例子中，10000 - 01111 = 1，
+// 所以我们的指数是 2^1），而我们的尾数位变成隐式 1 之后的十进制值（即 1.1001001000，
+// 或十进制的 1.5703125）！这给了我们：
 //
 //     2^1 * 1.5703125 = 3.140625
 //
-// Feel free to forget these implementation details immediately.
-// The important thing to know is that floating point numbers are
-// great at storing big and small values (f64 lets you work with
-// numbers on the scale of the number of atoms in the universe),
-// but digits may be rounded, leading to results which are less
-// precise than integers.
+// 请尽管立即忘掉这些实现细节。重要的是要知道浮点数非常擅长存储极大和极小的值
+// （f64 允许你处理宇宙中原子数量级规模的数字），但数字可能会被舍入，导致结果不如整数精确。
 //
-// Fun fact: sometimes you'll see the significand labeled as a
-// "mantissa" but Donald E. Knuth says not to do that.
+// 有趣的事实：有时你会看到尾数被标记为 “mantissa”，但唐纳德·E·克努斯（Donald E. Knuth）说不要那样做。
 //
-// C compatibility fact: There is also a Zig floating point type
-// specifically for working with C ABIs called c_longdouble.
+// C 兼容性事实：还有一种专门用于处理 C ABI 的 Zig 浮点类型，称为 c_longdouble。

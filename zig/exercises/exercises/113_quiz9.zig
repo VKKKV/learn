@@ -1,31 +1,27 @@
 // ----------------------------------------------------------------------------
-// Quiz Time: Toggling, Setting, and Clearing Bits
+// 测验时间：翻转、设置和清除位
 // ----------------------------------------------------------------------------
 //
-// Another exciting thing about Zig is its suitability for embedded
-// programming. Your Zig code doesn't have to remain on your laptop; you can
-// also deploy your code to microcontrollers! This means you can write Zig to
-// drive your next robot or greenhouse climate control system! Ready to enter
-// the exciting world of embedded programming? Let's get started!
+// Zig 另一个令人兴奋的地方是它对嵌入式编程的适用性。
+// 你的 Zig 代码不必留在笔记本电脑上；你还可以将代码部署到微控制器上！
+// 这意味着你可以编写 Zig 来驱动你的下一个机器人或温室气候控制系统！
+// 准备好进入令人兴奋的嵌入式编程世界了吗？让我们开始吧！
 //
 // ----------------------------------------------------------------------------
-// Some Background
+// 背景知识
 // ----------------------------------------------------------------------------
 //
-// A common activity in microcontroller programming is setting and clearing
-// bits on input and output pins. This lets you control LEDs, sensors, motors
-// and more! In a previous exercise (097_bit_manipulation.zig) you learned how
-// to swap two bytes using the ^ (XOR - exclusive or) operator. This quiz will
-// test your knowledge of bit manipulation in Zig while giving you a taste of
-// what it's like to control registers in a real microcontroller. Included at
-// the end are some helper functions that demonstrate how we might make our
-// code a little more readable.
+// 微控制器编程中的一项常见活动是设置和清除输入输出引脚上的位。
+// 这让你可以控制 LED、传感器、电机等！在之前的练习
+// (097_bit_manipulation.zig) 中，你学习了如何使用 ^ (XOR) 运算符交换
+// 两个字节。本测验将测试你在 Zig 中的位操作知识，同时让你体验一下
+// 在真实微控制器中控制寄存器是什么感觉。最后包含了一些辅助函数，
+// 演示了我们如何使代码更具可读性。
 //
-// Below is a pinout diagram for the famous ATmega328 AVR microcontroller used
-// as the primary microchip on popular microcontroller platforms like the
-// Arduino UNO.
+// 下面是著名的 ATmega328 AVR 微控制器的引脚图，它被用作
+// Arduino UNO 等流行微控制器平台上的主芯片。
 //
-//  ============ PINOUT DIAGRAM FOR ATMEGA328 MICROCONTROLLER ============
+//  ============ ATMEGA328 微控制器引脚图 ============
 //                                _____ _____
 //                               |     U     |
 //                 (RESET) PC6 --|  1     28 |-- PC5
@@ -47,52 +43,47 @@
 //                                    |
 //                                  PORTB
 //
-// Drawing inspiration from this diagram, we'll use the pins for PORTB as our
-// mental model for this quiz on bit manipulation. It should be noted that
-// in the following problems we are using ordinary variables, one of which we
-// have named PORTB, to simulate modifying the bits of real hardware registers.
-// But in actual microcontroller code, PORTB would be defined something like
-// this:
+// 从该图中汲取灵感，我们将使用 PORTB 的引脚作为本位操作测验的心智模型。
+// 应该注意的是，在以下问题中，我们使用的是普通变量（其中一个我们命名为 PORTB），
+// 来模拟修改真实硬件寄存器的位。但在实际的微控制器代码中，
+// PORTB 的定义可能如下所示：
 //          pub const PORTB = @as(*volatile u8, @ptrFromInt(0x25));
 //
-// This lets the compiler know not to make any optimizations to PORTB so that
-// the IO pins are properly mapped to our code.
+// 这让编译器知道不要对 PORTB 进行任何优化，以便 IO 引脚正确映射到我们的代码。
 //
-// NOTE : To keep things simple, the following problems are given using type
-// u4, so applying the output to PORTB would only affect the lower four pins
-// PB0..PB3. Of course, there is nothing to prevent you from swapping the u4
-// with a u8 so you can control all 8 of PORTB's IO pins.
+// 注意：为了简单起见，以下问题使用 u4 类型，因此将输出应用于 PORTB
+// 只会影响下方的四个引脚 PB0..PB3。当然，没有什么能阻止你将 u4 换成 u8，
+// 这样你就可以控制 PORTB 的所有 8 个 IO 引脚。
 
 const std = @import("std");
 const print = std.debug.print;
 const testing = std.testing;
 
 pub fn main() !void {
-    var PORTB: u4 = 0b0000; // only 4 bits wide for simplicity
+    var PORTB: u4 = 0b0000; // 为了简单起见，只有 4 位宽
 
     // ------------------------------------------------------------------------
-    // Quiz
+    // 测验
     // ------------------------------------------------------------------------
 
-    // See if you can solve the following problems. The last two problems throw
-    // you a bit of a curve ball. Try solving them on your own. If you need
-    // help, scroll to the bottom of main to see some in depth explanations on
-    // toggling, setting, and clearing bits in Zig.
+    // 看看你是否能解决以下问题。最后两个问题有点棘手。尝试自己解决它们。
+    // 如果你需要帮助，请滚动到 main 的底部查看关于在 Zig 中翻转、设置和清除位
+    // 的深入解释。
 
     print("Toggle pins with XOR on PORTB\n", .{});
     print("-----------------------------\n", .{});
     PORTB = 0b1100;
-    print("  {b:0>4} // (initial state of PORTB)\n", .{PORTB});
-    print("^ {b:0>4} // (bitmask)\n", .{0b0101});
-    PORTB ^= (1 << 1) | (1 << 0); // What's wrong here?
+    print("  {b:0>4} // (PORTB 的初始状态)\n", .{PORTB});
+    print("^ {b:0>4} // (位掩码)\n", .{0b0101});
+    PORTB ^= (1 << 1) | (1 << 0); // 这里出了什么问题？
     checkAnswer(0b1001, PORTB);
 
     newline();
 
     PORTB = 0b1100;
-    print("  {b:0>4} // (initial state of PORTB)\n", .{PORTB});
-    print("^ {b:0>4} // (bitmask)\n", .{0b0011});
-    PORTB ^= (1 << 1) & (1 << 0); // What's wrong here?
+    print("  {b:0>4} // (PORTB 的初始状态)\n", .{PORTB});
+    print("^ {b:0>4} // (位掩码)\n", .{0b0011});
+    PORTB ^= (1 << 1) & (1 << 0); // 这里出了什么问题？
     checkAnswer(0b1111, PORTB);
 
     newline();
@@ -100,18 +91,18 @@ pub fn main() !void {
     print("Set pins with OR on PORTB\n", .{});
     print("-------------------------\n", .{});
 
-    PORTB = 0b1001; // reset PORTB
-    print("  {b:0>4} // (initial state of PORTB)\n", .{PORTB});
-    print("| {b:0>4} // (bitmask)\n", .{0b0100});
-    PORTB = PORTB ??? (1 << 2); // What's missing here?
+    PORTB = 0b1001; // 重置 PORTB
+    print("  {b:0>4} // (PORTB 的初始状态)\n", .{PORTB});
+    print("| {b:0>4} // (位掩码)\n", .{0b0100});
+    PORTB = PORTB ??? (1 << 2); // 这里缺少了什么？
     checkAnswer(0b1101, PORTB);
 
     newline();
 
-    PORTB = 0b1001; // reset PORTB
-    print("  {b:0>4} // (reset state)\n", .{PORTB});
-    print("| {b:0>4} // (bitmask)\n", .{0b0100});
-    PORTB ??? (1 << 2); // What's missing here?
+    PORTB = 0b1001; // 重置 PORTB
+    print("  {b:0>4} // (重置状态)\n", .{PORTB});
+    print("| {b:0>4} // (位掩码)\n", .{0b0100});
+    PORTB ??? (1 << 2); // 这里缺少了什么？
     checkAnswer(0b1101, PORTB);
 
     newline();
@@ -119,18 +110,18 @@ pub fn main() !void {
     print("Clear pins with AND and NOT on PORTB\n", .{});
     print("------------------------------------\n", .{});
 
-    PORTB = 0b1110; // reset PORTB
-    print("  {b:0>4} // (initial state of PORTB)\n", .{PORTB});
-    print("& {b:0>4} // (bitmask)\n", .{0b1011});
-    PORTB = PORTB & ???@as(u4, 1 << 2); // What character is missing here?
+    PORTB = 0b1110; // 重置 PORTB
+    print("  {b:0>4} // (PORTB 的初始状态)\n", .{PORTB});
+    print("& {b:0>4} // (位掩码)\n", .{0b1011});
+    PORTB = PORTB & ???@as(u4, 1 << 2); // 这里缺少哪个字符？
     checkAnswer(0b1010, PORTB);
 
     newline();
 
-    PORTB = 0b0111; // reset PORTB
-    print("  {b:0>4} // (reset state)\n", .{PORTB});
-    print("& {b:0>4} // (bitmask)\n", .{0b1110});
-    PORTB &= ~(1 << 0); // What's missing here?
+    PORTB = 0b0111; // 重置 PORTB
+    print("  {b:0>4} // (重置状态)\n", .{PORTB});
+    print("& {b:0>4} // (位掩码)\n", .{0b1110});
+    PORTB &= ~(1 << 0); // 这里缺少了什么？
     checkAnswer(0b0110, PORTB);
 
     newline();
@@ -138,7 +129,7 @@ pub fn main() !void {
 }
 
 // ************************************************************************
-//                    IN-DEPTH EXPLANATIONS BELOW
+//                    深入解释见下文
 // ************************************************************************
 //
 //
@@ -152,203 +143,182 @@ pub fn main() !void {
 //
 //
 // ------------------------------------------------------------------------
-// Toggling bits with XOR:
+// 使用 XOR 翻转位：
 // ------------------------------------------------------------------------
-// XOR stands for "exclusive or". We can toggle bits with the ^ (XOR)
-// bitwise operator, like so:
+// XOR 代表“异或”。我们可以像这样使用 ^ (XOR) 位运算符来翻转位：
 //
 //
-// In order to output a 1, the logic of an XOR operation requires that the
-// two input bits are of different values. Therefore, 0 ^ 1 and 1 ^ 0 will
-// both yield a 1 but 0 ^ 0 and 1 ^ 1 will output 0. XOR's unique behavior
-// of outputting a 0 when both inputs are 1s is what makes it different from
-// the OR operator; it also gives us the ability to toggle bits by putting
-// 1s into our bitmask.
+// 为了输出 1，XOR 操作的逻辑要求两个输入位的值不同。因此，0 ^ 1 和 1 ^ 0
+// 都会产生 1，但 0 ^ 0 和 1 ^ 1 会输出 0。XOR 在两个输入均为 1 时输出 0
+// 的独特行为使其有别于 OR 运算符；它还赋予了我们通过在位掩码中放入 1 来
+// 翻转位的能力。
 //
-// - 1s in our bitmask operand, can be thought of as causing the
-//   corresponding bits in the other operand to flip to the opposite value.
-// - 0s cause no change.
+// - 我们位掩码操作数中的 1 可以被视为导致另一个操作数中的相应位翻转为相反的值。
+// - 0 不引起任何变化。
 //
-//                            The 0s in our bitmask preserve these values
-// -XOR op- ---expanded---    in the output.
+//                            位掩码中的 0 保留了输出中的这些值。
+// -XOR op- ---expanded---    
 //            _______________/
 //           /       /
 //   1100   1   1   0   0
-// ^ 0101   0   1   0   1 (bitmask)
+// ^ 0101   0   1   0   1 (位掩码)
 // ------   -   -   -   -
-// = 1001   1   0   0   1 <- This bit was already cleared.
+// = 1001   1   0   0   1 <- 此位已被清除。
 //              \_______\
 //                       \
-//                         We can think of these bits having flipped
-//                         because of the presence of 1s in those columns
-//                         of our bitmask.
+//                         我们可以认为这些位由于位掩码中那些列中存在 1 而发生了翻转。
 //
-// Now let's take a look at setting bits with the | operator.
+// 现在让我们来看看使用 | 运算符设置位。
 //
 //
 //
 //
 //
 // ------------------------------------------------------------------------
-// Setting bits with OR:
+// 使用 OR 设置位：
 // ------------------------------------------------------------------------
-// We can set bits on PORTB with the | (OR) operator, like so:
+// 我们可以像这样使用 | (OR) 运算符在 PORTB 上设置位：
 //
 // var PORTB: u4 = 0b1001;
 // PORTB = PORTB | 0b0010;
-// print("PORTB: {b:0>4}\n", .{PORTB}); // output: 1011
+// print("PORTB: {b:0>4}\n", .{PORTB}); // 输出：1011
 //
 // -OR op-  ---expanded---
-//                    _ Set only this bit.
+//                    _ 仅设置此位。
 //                   /
 //   1001   1   0   0   1
-// | 0010   0   0   1   0 (bitmask)
+// | 0010   0   0   1   0 (位掩码)
 // ------   -   -   -   -
 // = 1011   1   0   1   1
 //           \___\_______\
 //                        \
-//                          These bits remain untouched because OR-ing with
-//                          a 0 effects no change.
+//                          这些位保持不变，因为与 0 进行 OR 运算不会引起任何变化。
 //
 // ------------------------------------------------------------------------
-// To create a bitmask like 0b0010 used above:
+// 要创建如上所述的 0b0010 位掩码：
 //
-// 1. First, shift the value 1 over one place with the bitwise << (shift
-// left) operator as indicated below:
+// 1. 首先，使用如下所示的按位 << (左移) 运算符将值 1 向左移动一位：
 //           1 << 0 -> 0001
-//           1 << 1 -> 0010  <-- Shift 1 one place to the left
+//           1 << 1 -> 0010  <-- 将 1 向左移动一位
 //           1 << 2 -> 0100
 //           1 << 3 -> 1000
 //
-// This allows us to rewrite the above code like this:
+// 这允许我们将上述代码重写为：
 //
 // var PORTB: u4 = 0b1001;
 // PORTB = PORTB | (1 << 1);
-// print("PORTB: {b:0>4}\n", .{PORTB}); // output: 1011
+// print("PORTB: {b:0>4}\n", .{PORTB}); // 输出：1011
 //
-// Finally, as in the C language, Zig allows us to use the |= operator, so
-// we can rewrite our code again in an even more compact and idiomatic
-// form: PORTB |= (1 << 1)
+// 最后，与 C 语言一样，Zig 允许我们使用 |= 运算符，因此我们可以用
+// 更加紧凑和惯用的形式再次重写我们的代码：PORTB |= (1 << 1)
 
-// So now we've covered how to toggle and set bits. What about clearing
-// them? Well, this is where Zig throws us a curve ball. Don't worry we'll
-// go through it step by step.
+// 现在我们已经介绍了如何翻转和设置位。那清除位呢？嗯，这就是 Zig 给我们
+// 出了个难题的地方。别担心，我们会一步步来。
 //
 //
 //
 //
 //
 // ------------------------------------------------------------------------
-// Clearing bits with AND and NOT:
+// 使用 AND 和 NOT 清除位：
 // ------------------------------------------------------------------------
-// We can clear bits with the & (AND) bitwise operator, like so:
+// 我们可以像这样使用 & (AND) 位运算符来清除位：
 
-// PORTB = 0b1110; // reset PORTB
+// PORTB = 0b1110; // 重置 PORTB
 // PORTB = PORTB & 0b1011;
-// print("PORTB: {b:0>4}\n", .{PORTB}); // output -> 1010
+// print("PORTB: {b:0>4}\n", .{PORTB}); // 输出 -> 1010
 //
-// - 0s clear bits when used in conjunction with a bitwise AND.
-// - 1s do nothing, thus preserving the original bits.
+// - 当与位 AND 结合使用时，0 会清除位。
+// - 1 什么都不做，从而保留原始位。
 //
 // -AND op- ---expanded---
-//                __________ Clear only this bit.
+//                __________ 仅清除此位。
 //               /
 //   1110   1   1   1   0
-// & 1011   1   0   1   1 (bitmask)
+// & 1011   1   0   1   1 (位掩码)
 // ------   -   -   -   -
-// = 1010   1   0   1   0 <- This bit was already cleared.
+// = 1010   1   0   1   0 <- 此位已被清除。
 //           \_______\
 //                    \
-//                      These bits remain untouched because AND-ing with a
-//                      1 preserves the original bit value whether 0 or 1.
+//                      这些位保持不变，因为与 1 进行 AND 运算会保留原始位值（无论是 0 还是 1）。
 //
 // ------------------------------------------------------------------------
-// We can use the ~ (NOT) operator to easily create a bitmask like 1011:
+// 我们可以使用 ~ (NOT) 运算符轻松创建一个像 1011 这样的位掩码：
 //
-//  1. First, shift the value 1 over two places with the bit-wise << (shift
-//     left) operator as indicated below:
+//  1. 首先，使用如下所示的按位 << (左移) 运算符将值 1 向左移动两位：
 //          1 << 0 -> 0001
 //          1 << 1 -> 0010
-//          1 << 2 -> 0100 <- The 1 has been shifted two places to the left
+//          1 << 2 -> 0100 <- 1 已经向左移动了两位
 //          1 << 3 -> 1000
 //
-//  2. The second step in creating our bitmask is to invert the bits
+//  2. 创建位掩码的第二步是反转位
 //          ~0100 -> 1011
-//     in C we would write this as:
+//     在 C 语言中，我们会将其写为：
 //          ~(1 << 2) -> 1011
 //
-//     But if we try to compile ~(1 << 2) in Zig, we'll get an error:
+//     但如果我们尝试在 Zig 中编译 ~(1 << 2)，我们会得到一个错误：
 //          unable to perform binary not operation on type 'comptime_int'
 //
-//     Before Zig can invert our bits, it needs to know the number of
-//     bits it's being asked to invert.
+//     在 Zig 反转我们的位之前，它需要知道要求它反转的位数。
 //
-//     We do this with the @as (cast as) built-in like this:
+//     我们使用 @as (强制转换) 内建函数来做到这一点，如下所示：
 //          @as(u4, 1 << 2) -> 0100
 //
-//     Finally, we can invert our new mask by placing the NOT ~ operator
-//     before our expression, like this:
+//     最后，我们通过在表达式之前放置 NOT ~ 运算符来反转我们的新掩码：
 //          ~@as(u4, 1 << 2) -> 1011
 //
-//     If you are offput by the fact that you can't simply invert bits like
-//     you can in languages such as C without casting to a particular size
-//     of integer, you're not alone. However, this is actually another
-//     instance where Zig is really helpful because it protects you from
-//     difficult to debug integer overflow bugs that can have you tearing
-//     your hair out. In the interest of keeping things sane, Zig requires
-//     you simply to tell it the size of number you are inverting. In the
-//     words of Andrew Kelley, "If you want to invert the bits of an
-//     integer, zig has to know how many bits there are."
+//     如果你对不能像在 C 等语言中那样在不强制转换为特定大小整数的情况下简单地
+//     反转位感到反感，那你并不孤单。然而，这实际上是 Zig 真正有用的另一个例子，
+//     因为它可以保护你免受难以调试的整数溢出 bug 的影响，这些 bug 可能会让你抓狂。
+//     为了保持理智，Zig 要求你只需告诉它你正在反转的数字的大小。
+//     用 Andrew Kelley 的话来说，“如果你想反转一个整数的位，Zig 必须知道它有多少位。”
 //
-//     For more insight into the Zig team's position on why the language
-//     takes the approach it does with the ~ operator, take a look at
-//     Andrew's comments on the following github issue:
+//     有关 Zig 团队为何在 ~ 运算符上采取这种做法的更多见解，请查看 Andrew
+//     在以下 GitHub issue 上的评论：
 //     https://github.com/ziglang/zig/issues/1382#issuecomment-414459529
 //
-// Whew, so after all that what we end up with is:
+// 呼，经过这一切，我们最终得到的是：
 //          PORTB = PORTB & ~@as(u4, 1 << 2);
 //
-// We can shorten this with the &= combined AND and assignment operator,
-// which applies the AND operator on PORTB and then reassigns PORTB. Here's
-// what that looks like:
+// 我们可以使用 &= 组合的 AND 和赋值运算符来缩短它，它在 PORTB 上应用 AND
+// 运算符然后重新赋值给 PORTB。形式如下：
 //          PORTB &= ~@as(u4, 1 << 2);
 //
 
 // ------------------------------------------------------------------------
-// Conclusion
+// 结论
 // ------------------------------------------------------------------------
 //
-// While the examples in this quiz have used only 4-bit wide variables,
-// working with 8 bits is no different. Here's an example where we set
-// every other bit beginning with the two's place:
+// 虽然本测验中的例子仅使用了 4 位宽的变量，但处理 8 位也没有什么不同。
+// 这里有一个例子，我们从第二位开始每隔一位设置一位：
 
 // var PORTD: u8 = 0b0000_0000;
 // print("PORTD: {b:0>8}\n", .{PORTD});
 // PORTD |= (1 << 1);
 // PORTD = setBit(u8, PORTD, 3);
 // PORTD |= (1 << 5) | (1 << 7);
-// print("PORTD: {b:0>8} // set every other bit\n", .{PORTD});
+// print("PORTD: {b:0>8} // 设置每隔一位\n", .{PORTD});
 // PORTD = ~PORTD;
-// print("PORTD: {b:0>8} // bits flipped with NOT (~)\n", .{PORTD});
+// print("PORTD: {b:0>8} // 使用 NOT (~) 翻转位\n", .{PORTD});
 // newline();
 //
-// // Here we clear every other bit beginning with the two's place.
+// // 这里我们从第二位开始每隔一位清除一位。
 //
 // PORTD = 0b1111_1111;
 // print("PORTD: {b:0>8}\n", .{PORTD});
 // PORTD &= ~@as(u8, 1 << 1);
 // PORTD = clearBit(u8, PORTD, 3);
 // PORTD &= ~@as(u8, (1 << 5) | (1 << 7));
-// print("PORTD: {b:0>8} // clear every other bit\n", .{PORTD});
+// print("PORTD: {b:0>8} // 清除每隔一位\n", .{PORTD});
 // PORTD = ~PORTD;
-// print("PORTD: {b:0>8} // bits flipped with NOT (~)\n", .{PORTD});
+// print("PORTD: {b:0>8} // 使用 NOT (~) 翻转位\n", .{PORTD});
 // newline();
 
 // ----------------------------------------------------------------------------
-// Here are some helper functions for manipulating bits
+// 这里有一些用于操作位的辅助函数
 // ----------------------------------------------------------------------------
 
-// Functions for setting, clearing, and toggling a single bit
+// 用于设置、清除和翻转单个位的函数
 fn setBit(comptime T: type, byte: T, comptime bit_pos: T) !T {
     return byte | (1 << bit_pos);
 }
@@ -377,8 +347,7 @@ test "toggleBit" {
 }
 
 // ----------------------------------------------------------------------------
-// Some additional functions for setting, clearing, and toggling multiple bits
-// at once with a tuple because, hey, why not?
+// 一些用于使用元组一次性设置、清除和翻转多个位的附加函数，嘿，为什么不呢？
 // ----------------------------------------------------------------------------
 //
 
@@ -393,7 +362,7 @@ fn createBitmask(comptime T: type, comptime bits: anytype) !T {
     return bitmask;
 }
 
-test "creating bitmasks from a tuple" {
+test "从元组创建位掩码" {
     try testing.expectEqual(createBitmask(u8, .{0}), 0b0000_0001);
     try testing.expectEqual(createBitmask(u8, .{1}), 0b0000_0010);
     try testing.expectEqual(createBitmask(u8, .{2}), 0b0000_0100);
@@ -465,7 +434,7 @@ test "toggleBits" {
 }
 
 // ----------------------------------------------------------------------------
-// Utility functions
+// 实用函数
 // ----------------------------------------------------------------------------
 
 fn newline() void {
@@ -475,7 +444,7 @@ fn newline() void {
 fn checkAnswer(expected: u4, answer: u4) void {
     if (expected != answer) {
         print("*************************************************************\n", .{});
-        print("= {b:0>4} <- INCORRECT! THE EXPECTED OUTPUT IS {b:0>4}\n", .{ answer, expected });
+        print("= {b:0>4} <- 错误！预期的输出是 {b:0>4}\n", .{ answer, expected });
         print("*************************************************************\n", .{});
     } else {
         print("= {b:0>4}", .{answer});

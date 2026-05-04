@@ -1,43 +1,34 @@
 //
-// We've already learned plenty about bit manipulation using bitwise operations
-// in exercices 097 and 098 and in quiz 110. The techniques we already know work
-// just fine, but creating masks and shifting individual bits around can become
-// quite tedious and unwieldy pretty quickly.
-// What if there was a better, a more convenient way to control invidivual bits?
+// 我们已经在练习 097、098 和测验 110 中学习了大量关于使用位运算进行位操作的知识。
+// 我们已经掌握的技术运行良好，但创建掩码和移动单个位很快就会变得相当繁琐和笨重。
+// 如果有一种更好、更方便的方法来控制单个位呢？
 //
-// Luckily, Zig has a keyword for exactly this purpose:
+// 幸运的是，Zig 有一个专门用于此目的的关键字：
 //
 //     packed
 //
-// It doesn't do anything on its own, to unlock its potential (and to get our
-// program to compile) we have to attach it either to a struct or to a union
-// declaration:
+// 它本身不执行任何操作，为了释放其潜力（并让我们的程序通过编译），
+// 我们必须将其附加到结构体 (struct) 或联合体 (union) 声明中：
 //
 //     const Foo = packed struct { ... };
 //     const Bar = packed union { ... };
 //
-// Now, what does this keyword even do?
-// To answer this question we first have to talk about *container layouts*.
+// 那么，这个关键字到底能做什么呢？
+// 要回答这个问题，我们首先必须讨论 *容器布局* (container layouts)。
 //
-// Plain structs and unions use the `auto` layout; it gives no guarantees about
-// their size or the order of the fields they contain, both are fully up to the
-// compiler (though both size and field order *are* guaranteed to be the same
-// across any single compilation unit).
+// 普通结构体和联合体使用 `auto` 布局；它不保证它们的大小或它们包含的字段的顺序，
+// 两者完全取决于编译器（尽管大小和字段顺序都保证在任何单个编译单元中相同）。
 //
-// Attaching the `packed` keyword to a container makes it use `packed` layout:
-// Suddenly, all of its fields are *packed* together tightly without any padding
-// in between and their order is guaranteed to be the same as the one specified
-// in our source code. For structs, the size of the container is guaranteed to
-// be the sum of the (bit-)sizes of all of its fields. For unions, all fields
-// have to have the exact same (bit-)size (no padding allowed!); the union itself
-// is also guaranteed to be exactly of this size.
+// 将 `packed` 关键字附加到容器使其使用 `packed` 布局：
+// 突然之间，它所有的字段都紧密地 *打包* (packed) 在一起，中间没有任何填充 (padding)，
+// 并且它们的顺序保证与我们源代码中指定的顺序相同。对于结构体，容器的大小保证是其所有字段（位）大小之和。
+// 对于联合体，所有字段必须具有完全相同的（位）大小（不允许填充！）；联合体本身
+// 也保证正好是这个大小。
 //
-// If you're familiar with C, you might have already heard of structure packing
-// in a different context: arranging fields in a way that minimizes the amount
-// of alignment padding between them (or having the compiler do it for you).
-// This is *not* what Zig's `packed` keyword is for!
+// 如果你熟悉 C 语言，你可能已经听说过在不同语境下的结构体打包：排列字段以最小化
+// 它们之间的对齐填充（或让编译器为你完成）。这 *不是* Zig 的 `packed` 关键字的用途！
 //
-// Try to make the comptime assertions below pass:
+// 尝试让下面的编译时 (comptime) 断言通过：
 
 const PackedStruct = packed struct {
     a: u2,
@@ -57,13 +48,12 @@ comptime {
     assert(@bitSizeOf(PackedUnion) == 1);
 }
 
-// Now, how can we use this new knowledge to manipulate some bits?
+// 现在，我们如何利用这些新知识来操作一些位呢？
 //
-// As you might have already guessed, `packed` containers are very useful for
-// representing bitflags or other tightly packed collections of bit-sized values
-// often found in file headers and network protocols.
+// 正如你可能已经猜到的，`packed` 容器对于表示位标志 (bitflags) 或其他在文件头
+// 和网络协议中经常发现的紧密打包的位级值集合非常有用。
 //
-// Let's take a look at a real-life example:
+// 让我们看一个现实生活中的例子：
 // The LZ4 compression format (†) specifies a frame format to describe compressed
 // data. Each LZ4 frame has a descriptor, and each descriptor contains a 'FLG'
 // byte that specifies the contents of its frame:
@@ -82,26 +72,21 @@ const FLG = packed struct(u8) {
     version: u2,
 };
 
-// Wait, what's with the `(u8)` after the `struct` keyword? What do integers have
-// to do with all of this?
-// Well, this is a good opportunity to come clear about something:
-// packed structs and packed unions aren't actually structs or unions at all...
-// They are merely integers in disguise! For all intents and purposes, their
-// fields are just convenient names for ranges of their underlying bits. To make
-// it easier to enforce size requirements for packed containers, Zig allows us
-// to specify a *backing integer* for them, just like for enums.
+// 等等，`struct` 关键字后面的 `(u8)` 是怎么回事？整数和这一切有什么关系？
+// 嗯，这是一个澄清某些事情的好机会：
+// 打包结构体 (packed structs) 和打包联合体 (packed unions) 实际上根本不是结构体或联合体……
+// 它们只是伪装的整数！出于所有意图和目的，它们的字段只是其底层位范围的便捷名称。为了使
+// 它更容易强制执行打包容器的大小要求，Zig 允许我们为它们指定一个 *底层的整数* (backing integer)，
+// 就像枚举一样。
 //
-// In the case of `FLG`, we want our struct to occupy exactly a single byte, so
-// we specify `u8` as the backing integer. It's safe to convert between a packed
-// container and its backing integer using the builtin `@bitCast`.
-// The LZ4 spec also mandates that reserved bits must always be zero, so it's
-// good practice to set `0` as a default value for `reserved`.
+// 在 `FLG` 的情况下，我们希望我们的结构体正好占用一个字节，因此我们指定 `u8` 为底层整数。
+// 使用内建函数 `@bitCast` 在打包容器及其底层整数之间进行转换是安全的。
+// LZ4 规范还规定保留位必须始终为零，因此将 `0` 设置为 `reserved` 的默认值是很好的做法。
 //
-// The fields of a packed struct start at the least significant bit of its backing
-// integer and end at its most significant bit. This is the case no matter what
-// endianness our target has.
+// 打包结构体的字段从其底层整数的最低有效位 (LSB) 开始，到其最高有效位 (MSB) 结束。
+// 无论我们的目标是大端序还是小端序，情况都是如此。
 //
-// Try to silence the complaints below:
+// 尝试消除下面的投诉：
 
 const Bits = packed struct(u4) {
     a: u1 = 0,
@@ -142,24 +127,22 @@ pub fn main() void {
     }
 }
 
-// As we can see, equality comparisons (`==` and `!=`) work for packed structs.
-// They also work for packed unions. However, since packed containers are not
-// naturally ordered, we can't use any other comparison operators on them.
+// 正如我们所看到的，相等性比较 (`==` 和 `!=`) 适用于打包结构体。
+// 它们也适用于打包联合体。然而，由于打包容器不是自然排序的，我们不能在它们上面使用
+// 任何其他比较运算符。
 //
-// It's also possible to use packed containers in `switch` statements, which we
-// will cover in the next exercise!
+// 在 `switch` 语句中也可以使用打包容器，我们将在下一个练习中介绍！
 //
-// Since packed containers make very strong guarantees about their memory layout,
-// only a handful of types are eligible to be part of them.
-// The following types are allowed as field types:
+// 由于打包容器对其内存布局做出了非常强的保证，只有少数几种类型有资格成为其中的一部分。
+// 以下类型允许作为字段类型：
 //
-// - integers
-// - floats
+// - 整数 (integers)
+// - 浮点数 (floats)
 // - bool
 // - void
-// - enums with explicit backing integers
-// - packed unions
-// - packed structs
+// - 具有显式底层整数的枚举
+// - 打包联合体 (packed unions)
+// - 打包结构体 (packed structs)
 //
 
 const std = @import("std");

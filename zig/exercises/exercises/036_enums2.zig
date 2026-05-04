@@ -1,33 +1,27 @@
 //
-// Enums are really just a set of numbers. You can leave the
-// numbering up to the compiler, or you can assign them
-// explicitly. You can even specify the numeric type used.
+// 枚举（Enums）实际上只是一组数字。你可以让编译器来编号，也可以显式地分配它们。
+// 你甚至可以指定所使用的数值类型。
 //
 //     const Stuff = enum(u8){ foo = 16 };
 //
-// You can get the integer out with a builtin function,
-// @intFromEnum(). We'll learn about builtins properly in a later
-// exercise.
+// 你可以使用内置函数 @intFromEnum() 获取整数。我们将在后面的练习中正式学习内置函数。
 //
 //     const my_stuff: u8 = @intFromEnum(Stuff.foo);
 //
-// Note how that built-in function starts with "@" just like the
-// @import() function we've been using.
+// 注意该内置函数是如何以 "@" 开头的，就像我们一直在使用的 @import() 函数一样。
 //
 const std = @import("std");
 
-// Zig lets us write integers in hexadecimal format:
+// Zig 允许我们以十六进制格式编写整数：
 //
-//     0xf (is the value 15 in hex)
+//     0xf (是十六进制下的值 15)
 //
-// Web browsers let us specify colors using a hexadecimal
-// number where each byte represents the brightness of the
-// Red, Green, or Blue component (RGB) where two hex digits
-// are one byte with a value range of 0-255:
+// Web 浏览器允许我们使用十六进制数字指定颜色，其中每个字节代表红、绿或蓝分量（RGB）的亮度，
+// 两个十六进制数字为一个字节，取值范围为 0-255：
 //
 //     #RRGGBB
 //
-// Please define and use a pure blue value Color:
+// 请定义并使用纯蓝色值 Color：
 const Color = enum(u32) {
     red = 0xff0000,
     green = 0x00ff00,
@@ -35,20 +29,19 @@ const Color = enum(u32) {
 };
 
 pub fn main() void {
-    // Remember Zig's multi-line strings? Here they are again.
-    // Also, check out this cool format string:
+    // 还记得 Zig 的多行字符串吗？它们又出现了。
+    // 另外，看看这个酷炫的格式化字符串：
     //
     //     {x:0>6}
     //      ^
-    //      x       type ('x' is lower-case hexadecimal)
-    //       :      separator (needed for format syntax)
-    //        0     padding character (default is ' ')
-    //         >    alignment ('>' aligns right)
-    //          6   width (use padding to force width)
+    //      x       类型（'x' 是小写十六进制）
+    //       :      分隔符（格式化语法所需）
+    //        0     填充字符（默认为 ' '）
+    //         >    对齐（'>' 右对齐）
+    //          6   宽度（使用填充强制宽度）
     //
-    // Please add this formatting to the blue value.
-    // (Even better, experiment without it, or try parts of it
-    // to see what prints!)
+    // 请将此格式添加到蓝色值。
+    // （更好的是，尝试不带它，或者尝试其中的一部分，看看打印出什么！）
     std.debug.print(
         \\<p>
         \\  <span style="color: #{x:0>6}">Red</span>
@@ -59,6 +52,6 @@ pub fn main() void {
     , .{
         @intFromEnum(Color.red),
         @intFromEnum(Color.green),
-        @intFromEnum(Color.blue), // Oops! We're missing something!
+        @intFromEnum(Color.blue), // 哎呀！我们漏掉了什么！
     });
 }

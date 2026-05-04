@@ -1,25 +1,25 @@
 //
-// When multiple async tasks access shared data, you need
-// synchronization! Io provides a Mutex for this:
+// 当多个异步任务访问共享数据时，你需要
+// 同步！Io 为此提供了一个互斥锁 (Mutex)：
 //
 //     var mutex: std.Io.Mutex = .init;
 //
-//     // In a task:
-//     try mutex.lock(io);       // blocks until lock is acquired
+//     // 在任务中：
+//     try mutex.lock(io);       // 阻塞直到获得锁
 //     defer mutex.unlock(io);
-//     // ... critical section: safe to modify shared data ...
+//     // ... 临界区：可以安全地修改共享数据 ...
 //
-// Without the mutex, concurrent tasks could read and write the
-// same memory simultaneously, causing a data race — the result
-// would be unpredictable.
+// 如果没有互斥锁，并发任务可能会同时读写
+// 同一块内存，从而导致数据竞争 (data race) —— 结果
+// 将是不可预测的。
 //
-// mutex.lock() is a cancellation point — it can return
-// error.Canceled. There's also tryLock() which returns
-// immediately (true if acquired, false if not).
+// mutex.lock() 是一个取消点 (cancellation point) —— 它可能返回
+// error.Canceled。还有一个 tryLock()，它会立即返回
+// (如果获得锁则为 true，否则为 false)。
 //
-// Fix this program so the counter is correctly synchronized.
-// Without the fix, the final count would be unpredictable.
-// With it, four tasks incrementing 100 times each = 400.
+// 修复此程序，使计数器能够正确同步。
+// 如果不修复，最终计数将是不可预测的。
+// 修复后，四个任务各递增 100 次 = 400。
 //
 const std = @import("std");
 const print = std.debug.print;
@@ -47,16 +47,16 @@ pub fn main(init: std.process.Init) !void {
 
 fn increment(io: std.Io, state: *SharedState, times: u32) void {
     for (0..times) |_| {
-        // Acquire the lock before modifying shared state.
-        // What Mutex method blocks until the lock is acquired?
+        // 在修改共享状态之前获取锁。
+        // 哪种 Mutex 方法会阻塞直到获得锁？
         state.mutex.??? catch return;
-        defer state.mutex.unlock(); // <-- what's missing here?
+        defer state.mutex.unlock(); // <-- 这里缺少了什么？
 
-        // Sleep to give the other tasks a chance to run in the meantime.
-        // We do this here only to make nondeterminism more visible.
+        // 休眠以让其他任务在此期间有机会运行。
+        // 我们这样做只是为了让非确定性更加明显。
         io.sleep(std.Io.Duration.fromMilliseconds(1), .awake) catch {};
 
-        // What happens if you neglect to lock the mutex?
+        // 如果你忽略了锁定互斥锁会发生什么？
 
         state.counter += 1;
     }

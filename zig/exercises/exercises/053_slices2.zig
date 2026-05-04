@@ -1,17 +1,15 @@
 //
-// You are perhaps tempted to try slices on strings? They're arrays of
-// u8 characters after all, right? Slices on strings work great.
-// There's just one catch: don't forget that Zig string literals are
-// immutable (const) values. So we need to change the type of slice
-// from:
+// 你是否想在字符串上尝试切片？毕竟它们也是 u8 字符数组，对吧？
+// 字符串切片效果很好。但有一点需要注意：别忘了 Zig 字符串字面量是不可变（const）值。
+// 所以我们需要将切片类型从：
 //
 //     var foo: []u8 = "foobar"[0..3];
 //
-// to:
+// 更改为：
 //
 //     var foo: []const u8 = "foobar"[0..3];
 //
-// See if you can fix this Zero Wing-inspired phrase descrambler:
+// 看看你是否能修复这个受《零翼》（Zero Wing）启发的短语解密器：
 const std = @import("std");
 
 pub fn main() void {

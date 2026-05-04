@@ -1,72 +1,51 @@
 //
-// Now that we are familiar with the principles of multi-threading,
-// let's boldly venture into a practical example from mathematics.
-// We will determine the circle number PI with sufficient accuracy.
+// 现在我们熟悉了多线程的原理，让我们大胆地尝试一个数学方面的实际例子。
+// 我们将以足够的精度确定圆周率 PI。
 //
-// There are different methods for this, and some of them are several
-// hundred years old. For us, the dusty procedures are surprisingly well
-// suited to our exercise. Because the mathematicians of the time didn't
-// have fancy computers with which we can calculate something like this
-// in seconds today.
-// Whereby, of course, it depends on the accuracy, i.e. how many digits
-// after the decimal point we are interested in.
-// But these old procedures can still be tackled with paper and pencil,
-// which is why they are easier for us to understand.
-// At least for me. ;-)
+// 为此有不同的方法，其中一些已经有几百年的历史了。对于我们来说，
+// 那些陈旧的过程出奇地适合我们的练习。因为当时的数学家没有精美的
+// 计算机，可以像我们今天在几秒钟内就能计算出这样的结果。
+// 当然，这取决于精度，即我们对小数点后多少位感兴趣。
+// 但这些古老的方法仍然可以用纸和笔来解决，这就是为什么它们对我们来说
+// 更容易理解。至少对我来说是这样。 ;-)
 //
-// So let's take a mental leap back a few years.
-// Around 1672 (if you want to know and read about it in detail, you can
-// do so on Wikipedia, for example), various mathematicians once again
-// discovered a method of approaching the circle number PI.
-// There were the Scottish mathematician Gregory and the German
-// mathematician Leibniz, and even a few hundred years earlier the Indian
-// mathematician Madhava. All of them independently developed the same
-// formula, which was published by Leibniz in 1682 in the journal
-// "Acta Eruditorum".
-// This is why this method has become known as the "Leibniz series",
-// although the other names are also often used today.
-// We will not go into the formula and its derivation in detail, but
-// will deal with the series straight away:
+// 让我们在精神上跳回到几年前。大约在 1672 年（如果你想详细了解并阅读，
+// 可以在维基百科上查看），多位数学家再次发现了一种接近圆周率 PI 的方法。
+// 苏格兰数学家 Gregory 和德国数学家 Leibniz，甚至几百年前的印度
+// 数学家 Madhava。他们都独立开发了相同的公式，该公式由 Leibniz 于 1682 年
+// 发表在《博学公报》(Acta Eruditorum) 杂志上。
+//
+// 这就是为什么这种方法被称为“莱布尼茨级数” (Leibniz series)，尽管今天
+// 也经常使用其他名称。我们不会详细讨论公式及其推导，而将直接处理该级数：
 //
 //        4     4     4     4     4
 //  PI = --- - --- + --- - --- + --- ...
 //        1     3     5     7     9
 //
-// As you can clearly see, the series starts with the whole number 4 and
-// approaches the circle number by subtracting and adding smaller and
-// smaller parts of 4. Pretty much everyone has learned PI = 3.14 at school,
-// but very few people remember other digits, and this is rarely necessary
-// in practice. Because either you don't need the precision, or you use a
-// calculator in which the number is stored as a very precise constant.
-// But at some point this constant was calculated and we are doing the same
-// now. The question at this point is, how many partial values do we have
-// to calculate for which accuracy?
+// 正如你清楚地看到的，该级数从整数 4 开始，通过减去和加上 4 的越来越小的
+// 部分来接近圆周率。几乎每个人在学校都学过 PI = 3.14，但很少有人记得
+// 其他数字，而在实践中也很少需要。因为要么你不需要那么高的精度，
+// 要么你使用计算器，其中圆周率作为非常精确的常量存储。
 //
-// The answer is chewing, to get 8 digits after the decimal point we need
-// 1,000,000,000 partial values. And for each additional digit we have to
-// add a zero.
-// Even fast computers - and I mean really fast computers - get a bit warmer
-// on the CPU when it comes to really many digits. But the 8 digits are
-// enough for us for now, because we want to understand the principle and
-// nothing more, right?
+// 但在某个时间点，这个常量是计算出来的，我们现在也在做同样的事情。
+// 此时的问题是，为了达到某种精度，我们需要计算多少个分数值？
 //
-// As we have already discovered, the Leibniz series is a series with a
-// fixed distance of 2 between the individual partial values. This makes
-// it easy to apply a simple loop to it, because if we start with n = 1
-// (which is not necessarily useful now) we always have to add 2 in each
-// round.
-// But wait! The partial values are alternately added and subtracted.
-// This could also be achieved with one loop, but not very elegantly.
-// It also makes sense to split this between two CPUs, one calculates
-// the positive values and the other the negative values. And so we can
-// simply start two threads and add everything up at the end and we're
-// done.
-// We just have to remember that if only the positive or negative values
-// are calculated, the distances are twice as large, i.e. 4.
+// 答案很令人头大，要获得小数点后 8 位数字，我们需要 1,000,000,000 个分数值。
+// 而每增加一位数字，我们就必须增加一个零。即使是快速的计算机 —— 我是指
+// 真的很快的计算机 —— 在处理非常多的位数时，其 CPU 也会变热。但小数点后
+// 8 位对我们来说目前已经足够了，因为我们只想理解原理，仅此而已，对吧？
 //
-// So that the whole thing has a real learning effect, the first thread
-// call is specified and you have to make the second.
-// But don't worry, it will work out. :-)
+// 正如我们已经发现的，莱布尼茨级数是一个各分数值之间固定距离为 2 的级数。
+// 这使得通过简单循环很容易应用它，因为如果我们从 n = 1 开始（这在现在并不一定有用），
+// 我们在每一轮中总是需要加 2。
+//
+// 但是等等！这些分数值是交替加减的。这也可以通过一个循环实现，但不够优雅。
+// 因此将此工作分配给两个 CPU 也是有意义的，一个计算正值，另一个计算负值。
+// 这样我们只需启动两个线程，最后把所有东西加起来就完成了。我们只需要记住，
+// 如果只计算正值或负值，距离将是原来的两倍，即 4。
+//
+// 为了让整个过程具有真正的学习效果，第一个线程调用已经给出，你需要完成第二个。
+// 别担心，一切都会顺利完成的。 :-)
 //
 const std = @import("std");
 
@@ -76,15 +55,15 @@ pub fn main() !void {
     var pi_minus: f64 = 0;
 
     {
-        // First thread to calculate the plus numbers.
+        // 第一个计算正数的线程。
         const handle1 = try std.Thread.spawn(.{}, thread_pi, .{ &pi_plus, 5, count });
         defer handle1.join();
 
-        // Second thread to calculate the minus numbers.
+        // 第二个计算负数的线程。
         ???
         
     }
-    // Here we add up the results.
+    // 这里我们将结果相加。
     std.debug.print("PI ≈ {d:.8}\n", .{4 + pi_plus - pi_minus});
 }
 
@@ -94,17 +73,13 @@ fn thread_pi(pi: *f64, begin: u64, end: u64) !void {
         pi.* += 4 / @as(f64, @floatFromInt(n));
     }
 }
-// If you wish, you can increase the number of loop passes, which
-// improves the number of digits.
+// 如果你愿意，可以增加循环次数，这将提高位数。
 //
-// But be careful:
-// In order for parallel processing to really show its strengths,
-// the compiler must be given the "-O ReleaseFast" flag when it
-// is created. Otherwise the debug functions slow down the speed
-// to such an extent that seconds become minutes during execution.
+// 但要小心：
+// 为了让并行处理真正显示出优势，必须在创建时为编译器提供 "-O ReleaseFast" 标志。
+// 否则，调试功能会将速度降低到在执行期间秒变成分钟的程度。
 //
-// And you should remove the formatting restriction in "print",
-// otherwise you will not be able to see the additional digits.
+// 此外，你应该移除 "print" 中的格式限制，否则你将无法看到额外的位数。
 //
-// If count = 10_000_000_000_000 you should see the following:
+// 如果 count = 10_000_000_000_000，你应该会看到以下内容：
 // 3.141592653589

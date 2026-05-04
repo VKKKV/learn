@@ -1,8 +1,8 @@
 //
-// The real power of async shows when you launch MULTIPLE tasks!
+// 当你启动“多个”任务时，异步的真正威力才会显现出来！
 //
-// With io.async(), you can start several operations, then await
-// them all. The Io backend may run them concurrently:
+// 使用 io.async()，你可以启动多个操作，然后等待它们全部完成。
+// Io 后端可能会并发地运行它们：
 //
 //     var f1 = io.async(taskA, .{});
 //     defer _ = f1.cancel(io);
@@ -11,13 +11,11 @@
 //     const a = f1.await(io);
 //     const b = f2.await(io);
 //
-// Notice the defer pattern: each async call is immediately
-// followed by a defer cancel. This ensures cleanup even if
-// we return early or hit an error before reaching await.
-// Since await/cancel are idempotent, the defer is harmless
-// if we've already awaited.
+// 注意 defer 模式：每个 async 调用之后都紧跟着一个 defer cancel。
+// 这确保了即使我们提前返回或在到达 await 之前遇到错误，也能进行清理。
+// 由于 await/cancel 是幂等的，如果我们已经调用过 await，那么 defer 就是无害的。
 //
-// Fix this program to launch both tasks and collect their results.
+// 修复此程序以启动两个任务并收集它们的结果。
 //
 const std = @import("std");
 const print = std.debug.print;
@@ -25,13 +23,13 @@ const print = std.debug.print;
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
 
-    // Launch both tasks asynchronously.
+    // 异步启动这两个任务。
     var future_a = io.async(slowAdd, .{ 1, 2 });
     defer _ = future_a.cancel(io);
     var future_b = ???(slowMul, .{ 6, 7 });
     defer _ = future_b.cancel(io);
 
-    // Await both results.
+    // 等待这两个结果。
     const sum = future_a.await(io);
     const product = future_b.await(io);
 

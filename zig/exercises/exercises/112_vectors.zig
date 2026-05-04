@@ -1,23 +1,18 @@
-// So far in Ziglings, we've seen how for loops can be used to
-// repeat calculations across an array in several ways.
+// 到目前为止，在 Ziglings 中，我们已经看到了如何通过几种方式使用 for 循环
+// 在数组上重复计算。
 //
-// For loops are generally great for this kind of task, but
-// sometimes they don't fully utilize the capabilities of the
-// CPU.
+// 对于此类任务，for 循环通常很棒，但
+// 有时它们无法充分利用 CPU 的功能。
 //
-// Most modern CPUs can execute instructions in which SEVERAL
-// calculations are performed WITHIN registers at the SAME TIME.
-// These are known as "single instruction, multiple data" (SIMD)
-// instructions. SIMD instructions can make code significantly
-// more performant.
+// 大多数现代 CPU 都可以执行在寄存器中“同时”进行“多次”计算的指令。
+// 这些被称为“单指令多数据” (SIMD) 指令。
+// SIMD 指令可以显著提高代码性能。
 //
-// To see why, imagine we have a program in which we take the
-// square root of four (changing) f32 floats.
+// 为了探究原因，假设我们有一个程序，其中我们对四个 (变化的) f32 浮点数开平方根。
 //
-// A simple compiler would take the program and produce machine code
-// which calculates each square root sequentially. Most registers on
-// modern CPUs have 64 bits, so we could imagine that each float moves
-// into a 64-bit register, and the following happens four times:
+// 一个简单的编译器会获取该程序并生成顺序计算每个平方根的机器代码。
+// 现代 CPU 上的大多数寄存器都有 64 位，因此我们可以想象每个浮点数都移动
+// 到一个 64 位寄存器中，以下操作会发生四次：
 //
 //            32 bits   32 bits
 //          +-------------------+
@@ -32,18 +27,15 @@
 //          |    0    | sqrt(x) |
 //          +-------------------+
 //
-// Notice that half of the register contains blank data to which
-// nothing happened. What a waste! What if we were able to use
-// that space instead? This is the idea at the core of SIMD.
+// 注意，寄存器的一半包含空白数据，什么也没发生。真是浪费！
+// 如果我们能够利用那个空间呢？这就是 SIMD 的核心思想。
 //
-// Most modern CPUs contain specialized registers with at least 128 bits
-// for performing SIMD instructions. On a machine with 128-bit SIMD
-// registers, a smart compiler would probably NOT issue four sqrt
-// instructions as above, but instead pack the floats into a single
-// 128-bit register, then execute a single "packed" sqrt
-// instruction to do ALL the square root calculations at once.
+// 大多数现代 CPU 包含至少 128 位的专门寄存器用于执行 SIMD 指令。
+// 在一台具有 128 位 SIMD 寄存器的机器上，聪明的编译器可能“不会”发出
+// 如上所述的四个 sqrt 指令，而是将这些浮点数打包进一个 128 位寄存器，
+// 然后执行单个“打包”的 sqrt 指令来“一次性”完成所有平方根计算。
 //
-// For example:
+// 例如：
 //
 //
 //             32 bits   32 bits   32 bits   32 bits
@@ -59,49 +51,46 @@
 // register  |   2.0   |   3.0   |   5.0   |   7.0   |
 //           +---------------------------------------+
 //
-// Pretty cool, right?
+// 非常酷，对吧？
 //
-// Code with SIMD instructions is usually more performant than code
-// without SIMD instructions. Zig cares a lot about performance,
-// so it has built-in support for SIMD! It has a data structure that
-// directly supports SIMD instructions:
+// 带有 SIMD 指令的代码通常比不带 SIMD 指令的代码性能更高。
+// Zig 非常注重性能，因此它内置了对 SIMD 的支持！
+// 它有一种直接支持 SIMD 指令的数据结构：
 //
 //                        +-----------+
-//                        |  Vectors  |
+//                        |  向量 (Vectors)  |
 //                        +-----------+
 //
-// Operations performed on vectors in Zig will be done in parallel using
-// SIMD instructions, whenever possible.
+// 在 Zig 中，只要可能，对向量执行的操作都将使用 SIMD 指令并行完成。
 //
-// Defining vectors in Zig is straightforwards. No library import is needed.
+// 在 Zig 中定义向量非常简单。不需要导入库。
 const v1 = @Vector(3, i32){ 1, 10, 100 };
 const v2 = @Vector(3, f32){ 2.0, 3.0, 5.0 };
 
-// Vectors support the same builtin operators as their underlying base types.
+// 向量支持与其底层基本类型相同的内置运算符。
 const v3 = v1 + v1; // {   2,  20,  200};
 const v4 = v2 * v2; // { 4.0, 9.0, 25.0};
 
-// Intrinsics that apply to base types usually extend to vectors.
+// 适用于基本类型的内建函数 (Intrinsics) 通常也适用于向量。
 const v5: @Vector(3, f32) = @floatFromInt(v3); // { 2.0,  20.0,  200.0}
 const v6 = v4 - v5; // { 2.0, -11.0, -175.0}
 const v7 = @abs(v6); // { 2.0,  11.0,  175.0}
 
-// We can make constant vectors, and reduce vectors.
+// 我们可以创建常量向量，也可以归约 (reduce) 向量。
 const v8: @Vector(4, u8) = @splat(2); // { 2, 2, 2, 2}
 const v8_sum = @reduce(.Add, v8); // 8
 const v8_min = @reduce(.Min, v8); // 2
 
-// Fixed-length arrays can be automatically assigned to vectors (and vice-versa).
+// 固定长度的数组可以自动分配给向量 (反之亦然)。
 const single_digit_primes = [4]i8{ 2, 3, 5, 7 };
 const prime_vector: @Vector(4, i8) = single_digit_primes;
 
-// Now let's use vectors to simplify and optimize some code!
+// 现在让我们使用向量来简化和优化一些代码！
 //
-// Ewa is writing a program in which they frequently want to compare
-// two lists of four f32s. Ewa expects the lists to be similar, and
-// wants to determine the largest pairwise difference between the lists.
+// Ewa 正在编写一个程序，其中他们经常想要比较两个包含四个 f32 的列表。
+// Ewa 期望列表是相似的，并希望确定列表之间最大的成对差异。
 //
-// Ewa wrote the following function to figure this out.
+// Ewa 编写了以下函数来弄清楚这一点。
 
 fn calcMaxPairwiseDiffOld(list1: [4]f32, list2: [4]f32) f32 {
     var max_diff: f32 = 0;
@@ -114,10 +103,9 @@ fn calcMaxPairwiseDiffOld(list1: [4]f32, list2: [4]f32) f32 {
     return max_diff;
 }
 
-// Ewa heard about vectors in Zig, and started writing a new vector
-// version of the function, but has got stuck!
+// Ewa 听说了 Zig 中的向量，并开始编写该函数的新向量版本，但卡住了！
 //
-// Help Ewa finish the vector version! The examples above should help.
+// 帮助 Ewa 完成向量版本！上面的例子应该会有所帮助。
 
 const Vec4 = @Vector(4, f32);
 fn calcMaxPairwiseDiffNew(a: Vec4, b: Vec4) f32 {
@@ -126,13 +114,10 @@ fn calcMaxPairwiseDiffNew(a: Vec4, b: Vec4) f32 {
     return max_diff;
 }
 
-// Quite the simplification! We could even write the function in one line
-// and it would still be readable.
+// 相当大的简化！我们甚至可以将该函数写成一行，而且它仍然具有可读性。
 //
-// Since the entire function is now expressed in terms of vector operations,
-// the Zig compiler will easily be able to compile it down to machine code
-// which utilizes the all-powerful SIMD instructions and does a lot of the
-// computation in parallel.
+// 由于整个函数现在都用向量操作表示，Zig 编译器将很容易将其编译为
+// 利用强大的 SIMD 指令并并行进行大量计算的机器代码。
 
 const std = @import("std");
 const print = std.debug.print;

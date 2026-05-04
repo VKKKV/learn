@@ -1,26 +1,26 @@
 //
-// Tasks often need to communicate! Io provides Queue for this —
-// a bounded, thread-safe channel for passing data between tasks:
+// 任务经常需要通信！Io 为此提供了队列 (Queue) ——
+// 一个用于在任务之间传递数据的有界、线程安全通道：
 //
 //     var backing: [16]u32 = undefined;
 //     var queue: std.Io.Queue(u32) = .init(&backing);
 //
-//     // Producer task:
-//     try queue.putOne(io, value);    // blocks if queue is full
+//     // 生产者 (Producer) 任务：
+//     try queue.putOne(io, value);    // 如果队列已满则阻塞
 //
-//     // Consumer task:
-//     const val = try queue.getOne(io);  // blocks if queue is empty
+//     // 消费者 (Consumer) 任务：
+//     const val = try queue.getOne(io);  // 如果队列为空则阻塞
 //
-// When the producer is done, it calls queue.close(io) to signal
-// that no more data is coming. After that, getOne() will return
-// error.Closed once the queue is drained.
+// 当生产者完成后，它会调用 queue.close(io) 来发出信号，
+// 表示不再有数据发送。之后，一旦队列排空，
+// getOne() 将返回 error.Closed。
 //
-// This is the classic producer/consumer pattern — one task
-// generates work, another processes it, and the queue handles
-// all the synchronization automatically.
+// 这是经典的生产者/消费者模式 —— 一个任务
+// 生成工作，另一个任务处理工作，队列则自动处理
+// 所有的同步工作。
 //
-// Fix this program: the producer sends numbers 1..10, the
-// consumer sums them up. The expected sum is 55.
+// 修复此程序：生产者发送数字 1..10，
+// 消费者对它们求和。预期的总和是 55。
 //
 const std = @import("std");
 const print = std.debug.print;
@@ -40,12 +40,12 @@ pub fn main(init: std.process.Init) !void {
 }
 
 fn producer(io: std.Io, queue: *std.Io.Queue(u32)) void {
-    // Send numbers 1 through 10 into the queue.
+    // 将数字 1 到 10 发送到队列中。
     for (1..11) |i| {
-        // What Queue method sends a single element, blocking if full?
+        // 哪种 Queue 方法会发送单个元素，并在已满时阻塞？
         queue.???(io, @intCast(i)) catch return;
     }
-    // Signal that we're done sending.
+    // 发信号表示我们已完成发送。
     queue.close(io);
 }
 

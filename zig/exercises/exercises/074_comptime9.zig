@@ -1,14 +1,12 @@
 const std = @import("std");
 const print = std.debug.print;
 
-// We're going to (ab)use the power of Zig to make animal hybrid creatures!
-// What do you think a GatorMouse would look like?  Eek.
+// 我们要（滥）用 Zig 的力量来制造动物杂交生物！你觉得鳄鱼鼠（GatorMouse）会长什么样？呃。
 //
-// Let's try a MouseLlama instead.
+// 让我们试一试鼠驼羊（MouseLlama）吧。
 //
-// We'll make a function that runs at comptime and takes a short code describing
-// the desired creature. A Mouse is represented by "m" and a Llama is "lm".
-// A MouseLlama hybrid, then, would be represented by "mlm".
+// 我们将编写一个在编译时运行的函数，它接受一个描述所需生物的短代码。
+// 鼠（Mouse）用 "m" 表示，驼羊（Llama）用 "lm" 表示。那么，鼠驼羊杂交生物将由 "mlm" 表示。
 
 const Animal = enum {
     Mouse,
@@ -16,59 +14,51 @@ const Animal = enum {
     Gator,
 };
 
-// makeCreature takes the count of animals making up the hybrid creature (so we
-// know how big a pen we'll need) and a format string, like the "mlm" for
-// MouseLlama.
+// makeCreature 接受组成杂交生物的动物数量（这样我们就知道需要多大的围栏）和一个格式化字符串，
+// 比如 MouseLlama 的 "mlm"。
 fn makeCreature(comptime count: usize, comptime fmt: []const u8) [count]Animal {
 
-    // Since not every animal is represented by a single character, we need to
-    // track the state of things as we move along. For example, if we see an
-    // "m", is that a new Mouse or the end of a Llama?
+    // 由于并非每种动物都由单个字符表示，我们需要在进行过程中跟踪状态。
+    // 例如，如果我们看到一个 "m"，那是一只新老鼠还是驼羊的结尾？
     const State = enum {
-        start, // Ready to start a new animal.
-        l, // This means we've seen an "l", so if we see an "m", we know it's a Llama.
+        start, // 准备开始一种新动物。
+        l, // 这意味着我们见过 "l" 了，所以如果我们看到 "m"，我们就知道这是一只驼羊。
     };
     var state = State.start;
 
-    // We return an array of animals representing the creature. (This is why we
-    // really needed the 'count' parameter. Arrays need a size.)
+    // 我们返回一个代表该生物的动物数组。（这就是为什么我们真的需要 'count' 参数。数组需要一个大小。）
     var animals: [count]Animal = .{undefined} ** count;
     var next_animal: usize = 0;
 
     inline for (fmt) |char| {
 
-        // This is a good spot to add a @compileLog() call if you need to debug
-        // any variables... (Come back here after you see main().)
+        // 如果你需要调试任何变量，这是一个添加 @compileLog() 调用的好地方...（看完 main() 后再回到这里。）
 
         switch (state) {
             .start => switch (char) {
-                // We've seen the start of a Llama.
+                // 我们见到了驼羊的开头。
                 'l' => state = .l,
 
-                // Mice are smaller.  An "m" is a full Mouse.
+                // 老鼠比较小。一个 "m" 就是一只完整的老鼠。
                 'm' => {
                     animals[next_animal] = .Mouse;
                     next_animal += 1;
                 },
 
-                // @compileError lets us stop the build immediately if something
-                // is wrong. It's like @compileLog but it prints a message
-                // instead of inspecting values.
+                // @compileError 允许我们在出错时立即停止构建。它类似于 @compileLog，但它打印一条消息而不是检查值。
                 //
-                // What do you think happens with Gators? Do they join with
-                // other animals or is this an error?
+                // 你认为鳄鱼（Gators）会怎样？它们是与其他动物结合，还是这是一个错误？
                 'g' => ???,
 
                 else => @compileError(std.fmt.comptimePrint("No animal starts with '{c}'!", .{char})),
             },
 
             .l => switch (char) {
-                // We've seen the end of a Llama.
+                // 我们见到了驼羊的结尾。
                 'm' => {
                     animals[next_animal] = .Llama;
                     next_animal += 1;
-                    // Something is missing here. After we finish a Llama, we
-                    // need to be ready to _start_ over with a new animal...
+                    // 这里缺少了一些东西。当我们完成一只驼羊后，我们需要准备好“重新开始”一种新动物...
                     ???
                 },
 
@@ -88,24 +78,18 @@ fn makeCreature(comptime count: usize, comptime fmt: []const u8) [count]Animal {
 }
 
 pub fn main() void {
-    // Once you've fixed the ??? marks above, this makeCreature call will still
-    // only succeed if you move it outside of main, so it will run at comptime.
+    // 一旦你修复了上面的 ??? 标记，这个 makeCreature 调用仍然只有在你将其移出 main 时才会成功，这样它就会在编译时运行。
     //
-    // With the call here, Zig will try to make the creature at runtime, and
-    // you'll get an interesting error.
+    // 如果调用在这里，Zig 将尝试在运行时制造该生物，你会得到一个有趣的错误。
     //
-    // You may think the state got mixed up, but if you use @compileLog to check
-    // some variables in makeCreature, you'll see that Zig is trying to compare
-    // comptime values with "[runtime value]", which will never match.
+    // 你可能认为状态搞混了，但如果你使用 @compileLog 检查 makeCreature 中的一些变量，你会看到
+    // Zig 正试图将编译时（comptime）值与 "[runtime value]" 进行比较，这永远不会匹配。
     //
-    // You can solve this by adding "comptime" to two of the variables in
-    // makeCreature...
+    // 你可以通过在 makeCreature 中的两个变量前添加 "comptime" 来解决这个问题...
     const creature = makeCreature(2, "mlm");
 
     for (creature) |animal| {
-        // @tagName gives us a string representing which variant of an enum we
-        // have. This lets us print the names of animals without repeating them
-        // here.
+        // @tagName 给了我们一个字符串，表示我们拥有枚举的哪个变体。这让我们可以打印动物的名字而不需要在这里重复它们。
         print("{s}", .{@tagName(animal)});
     }
     print(" joins the crew!", .{});

@@ -1,51 +1,42 @@
 //
-// Zig has builtins for mathematical operations such as...
+// Zig 拥有用于数学运算的内置函数，例如...
 //
 //      @sqrt        @sin           @cos
 //      @exp         @log           @floor
 //
-// ...and lots of type casting operations such as...
+// ...以及大量的类型转换操作，例如...
 //
 //      @as          @errorFromInt  @floatFromInt
 //      @ptrFromInt  @intFromPtr    @intFromEnum
 //
-// Spending part of a rainy day skimming through the complete
-// list of builtins in the official Zig documentation wouldn't be
-// a bad use of your time. There are some seriously cool features
-// in there. Check out @call, @compileLog, @embedFile, and @src!
+// 在下雨天花点时间浏览一下 Zig 官方文档中完整的内置函数列表，将是一个不错的选择。
+// 其中包含一些非常酷的功能。去看看 @call、@compileLog、@embedFile 和 @src 吧！
 //
 //                            ...
 //
-// For now, we're going to complete our examination of builtins
-// by exploring just THREE of Zig's MANY introspection abilities:
+// 现在，我们将通过探索 Zig 众多自省能力中的“三个”，来完成对内置函数的考察：
 //
 // 1. @This() type
 //
-// Returns the innermost struct, enum, or union that a function
-// call is inside.
+// 返回函数调用所在的、最内层的结构体（struct）、枚举（enum）或联合体（union）。
 //
 // 2. @typeInfo(comptime T: type) @import("std").builtin.Type
 //
-// Returns information about any type in a data structure which
-// will contain different information depending on which type
-// you're examining.
+// 返回关于数据结构中任何类型的信息，所包含的信息将取决于你正在检查的类型。
 //
 // 3. @TypeOf(...) type
 //
-// Returns the type common to all input parameters (each of which
-// may be any expression). The type is resolved using the same
-// "peer type resolution" process the compiler itself uses when
-// inferring types.
+// 返回所有输入参数的共同类型（每个参数可以是任何表达式）。
+// 该类型使用与编译器在推断类型时相同的“同级类型解析”（peer type resolution）过程来确定。
 //
-// (Notice how the two functions which return types start with
-// uppercase letters? This is a standard naming practice in Zig.)
+// （注意到这两个返回类型的函数是以大写字母开头的吗？这是 Zig 中的标准命名惯例。）
 //
 const print = @import("std").debug.print;
 
 const Narcissus = struct {
     me: *Narcissus = undefined,
     myself: *Narcissus = undefined,
-    echo: void = undefined, // Alas, poor Echo!
+    echo: void = undefined, // 哎，可怜的 Echo！
 
     fn fetchTheMostBeautifulType() type {
         return @This();
@@ -55,48 +46,42 @@ const Narcissus = struct {
 pub fn main() void {
     var narcissus: Narcissus = Narcissus{};
 
-    // Oops! We cannot leave the 'me' and 'myself' fields
-    // undefined. Please set them here:
+    // 哎呀！我们不能让 'me' 和 'myself' 字段保持未定义状态。请在这里设置它们：
     narcissus.me = &narcissus;
     narcissus.??? = ???;
 
-    // This determines a "peer type" from three separate
-    // references (they just happen to all be the same object).
+    // 这从三个独立的引用中确定了一个“同级类型”（peer type）（它们碰巧都是同一个对象）。
     const Type1 = @TypeOf(narcissus, narcissus.me.*, narcissus.myself.*);
 
-    // Oh dear, we seem to have done something wrong when calling
-    // this function. We called it as a method, which would work
-    // if it had a self parameter. But it doesn't. (See above.)
+    // 天哪，我们在调用这个函数时似乎做错了什么。我们把它当作方法来调用，如果它有一个 self 参数的话是可以工作的。
+    // 但它没有。（见上文。）
     //
-    // The fix for this is very subtle, but it makes a big
-    // difference!
+    // 这个修复非常微妙，但却大不相同！
     const Type2 = narcissus.fetchTheMostBeautifulType();
 
-    // Now we print a pithy statement about Narcissus.
+    // 现在我们打印一段关于纳西瑟斯（Narcissus）的简洁陈述。
     print("A {s} loves all {s}es. ", .{
         maximumNarcissism(Type1),
         maximumNarcissism(Type2),
     });
 
-    //   His final words as he was looking in
-    //   those waters he habitually watched
-    //   were these:
-    //       "Alas, my beloved boy, in vain!"
-    //   The place gave every word back in reply.
-    //   He cried:
-    //            "Farewell."
-    //   And Echo called:
-    //                   "Farewell!"
+    //   当他凝视着他习以为常注视的水面时，他最后的遗言是：
+    //       “哎，我亲爱的男孩，徒劳无功！”
+    //   那个地方回响着他的每一句话。
+    //   他喊道：
+    //            “永别了。”
+    //   Echo 也呼喊道：
+    //                   “永别了！”
     //
-    //     --Ovid, The Metamorphoses
-    //       translated by Ian Johnston
+    //     --奥维德，《变形记》
+    //       伊恩·约翰斯顿 译
 
     print("He has room in his heart for:", .{});
 
-    // A StructFields array
+    // 一个 StructFields 数组
     const fields = @typeInfo(Narcissus).@"struct".fields;
 
-    // 'fields' is a slice of StructFields. Here's the declaration:
+    // 'fields' 是 StructField 的一个切片。这是声明：
     //
     //     pub const StructField = struct {
     //         name: [:0]const u8,
@@ -105,14 +90,10 @@ pub fn main() void {
     //         is_comptime: bool,
     //         alignment: comptime_int,
     //
-    //         defaultValue() ?sf.type  // Function that loads the
-    //                                  // field's default value from
-    //                                  // `default_value_ptr`
+    //         defaultValue() ?sf.type  // 从 `default_value_ptr` 加载字段默认值的函数
     //     };
     //
-    // Please complete these 'if' statements so that the field
-    // name will not be printed if the field is of type 'void'
-    // (which is a zero-bit type that takes up no space at all!):
+    // 请完成这些 'if' 语句，以便当字段类型为 'void'（这是一种不占任何空间的零比特类型！）时，不打印字段名称：
     if (fields[0].??? != void) {
         print(" {s}", .{fields[0].name});
     }
@@ -125,32 +106,25 @@ pub fn main() void {
         print(" {s}", .{fields[2].name});
     }
 
-    // Yuck, look at all that repeated code above! I don't know
-    // about you, but it makes me itchy.
+    // 讨厌，看看上面所有那些重复的代码！我不知道你是怎么想的，但它让我感到心痒难耐。
     //
-    // Alas, we can't use a regular 'for' loop here because
-    // 'fields' can only be evaluated at compile time.  It seems
-    // like we're overdue to learn about this "comptime" stuff,
-    // doesn't it? Don't worry, we'll get there.
+    // 哎，我们不能在这里使用常规的 'for' 循环，因为 'fields' 只能在编译时求值。
+    // 看起来我们早就该学习这个 "comptime" 的东西了，不是吗？别担心，我们会讲到的。
 
     print(".\n", .{});
 }
 
-// NOTE: This exercise did not originally include the function below.
-// After Zig 0.10.0, `@typeName` began prefixing the returned type name
-// with the source file name. For example, "Narcissus" became
-// "065_builtins2.Narcissus".
+// 注意：本练习最初不包含下面的函数。在 Zig 0.10.0 之后，`@typeName` 开始在返回的类型名称前加上源文件名。
+// 例如，"Narcissus" 变成了 "065_builtins2.Narcissus"。
 //
-// To fix this, we've added this function to strip the filename from
-// the front of the type name. (It returns a slice of the type name
-// starting just after the ".")
+// 为了解决这个问题，我们添加了这个函数来从类型名称的前面剥离文件名。
+// （它返回从 "." 之后开始的类型名称切片。）
 //
-// We'll be seeing @typeName again in Exercise 070. For now, you can
-// see that it takes a Type and returns a u8 "string".
+// 我们将在练习 070 中再次见到 @typeName。现在，你可以看到它接受一个类型（Type）并返回一个 u8 “字符串”。
 fn maximumNarcissism(myType: type) []const u8 {
     const find = @import("std").mem.find;
 
-    // Turn "065_builtins2.Narcissus" into "Narcissus"
+    // 将 "065_builtins2.Narcissus" 转换为 "Narcissus"
     const name = @typeName(myType);
     return name[find(u8, name, ".").? + 1 ..];
 }

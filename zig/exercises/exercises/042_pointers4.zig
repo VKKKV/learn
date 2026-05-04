@@ -1,14 +1,12 @@
 //
-// Now let's use pointers to do something we haven't been
-// able to do before: pass a value by reference to a function.
+// 现在让我们使用指针来做一些我们以前无法做到的事情：通过引用向函数传递值。
 //
-// Why would we wish to pass a pointer to an integer variable
-// rather than the integer value itself? Because then we are
-// allowed to *change* the value of the variable!
+// 为什么我们希望传递指向整数变量的指针，而不是整数值本身？
+// 因为这样我们就允许 *更改* 该变量的值！
 //
 //     +-----------------------------------------------+
-//     | Pass by reference when you want to change the |
-//     | pointed-to value. Otherwise, pass the value.  |
+//     | 当你想要更改所指向的值时，请使用引用传递。    |
+//     | 否则，请传递值。                              |
 //     +-----------------------------------------------+
 //
 const std = @import("std");
@@ -17,15 +15,14 @@ pub fn main() void {
     var num: u8 = 1;
     var more_nums = [_]u8{ 1, 1, 1, 1 };
 
-    // Let's pass the num reference to our function and print it:
+    // 让我们将 num 的引用传递给函数并打印它：
     makeFive(&num);
     std.debug.print("num: {}, ", .{num});
 
-    // Now something interesting. Let's pass a reference to a
-    // specific array value:
+    // 现在来点有趣的。让我们传递对特定数组值的引用：
     makeFive(&more_nums[2]);
 
-    // And print the array:
+    // 并打印数组：
     std.debug.print("more_nums: ", .{});
     for (more_nums) |n| {
         std.debug.print("{} ", .{n});
@@ -34,8 +31,7 @@ pub fn main() void {
     std.debug.print("\n", .{});
 }
 
-// This function should take a reference to a u8 value and set it
-// to 5.
+// 该函数应接收一个指向 u8 值的引用，并将其设置为 5。
 fn makeFive(x: *u8) void {
-    x.* = 5; // fix me!
+    x.* = 5; // 修复我！
 }

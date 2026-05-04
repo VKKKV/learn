@@ -1,7 +1,6 @@
 //
-// Zig has an "unreachable" statement. Use it when you want to tell the
-// compiler that a branch of code should never be executed and that the
-// mere act of reaching it is an error.
+// Zig 有一个 "unreachable" 语句。当你想要告诉编译器某段代码分支永远不应该被执行，
+// 并且到达该分支本身就是一个错误时，请使用它。
 //
 //     if (true) {
 //         ...
@@ -9,13 +8,11 @@
 //         unreachable;
 //     }
 //
-// Here we've made a little virtual machine that performs mathematical
-// operations on a single numeric value. It looks great but there's one
-// little problem: the switch statement doesn't cover every possible
-// value of a u8 number!
+// 这里我们制作了一个小型虚拟机，它对单个数值执行数学运算。它看起来很棒，
+// 但有一个小问题：switch 语句没有覆盖 u8 数字的所有可能值！
 //
-// WE know there are only three operations but Zig doesn't. Use the
-// unreachable statement to make the switch complete. Or ELSE. :-)
+// 我们知道只有三种操作，但 Zig 不知道。使用 unreachable 语句使 switch 完整。
+// 否则后果自负（Or ELSE）。 :-)
 //
 const std = @import("std");
 

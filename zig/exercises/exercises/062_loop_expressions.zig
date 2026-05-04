@@ -1,35 +1,29 @@
 //
-// Remember using if/else statements as expressions like this?
+// 还记得像这样把 if/else 语句当作表达式使用吗？
 //
 //     var foo: u8 = if (true) 5 else 0;
 //
-// Zig also lets you use for and while loops as expressions.
+// Zig 也允许你将 for 和 while 循环当作表达式使用。
 //
-// Like 'return' for functions, you can return a value from a
-// loop block with break:
+// 就像函数的 'return' 一样，你可以使用 break 从循环块中返回一个值：
 //
-//     break true; // return boolean value from block
+//     break true; // 从块中返回布尔值
 //
-// But what value is returned from a loop if a break statement is
-// never reached? We need a default expression. Thankfully, Zig
-// loops also have 'else' clauses! As you might have guessed, the
-// 'else' clause is evaluated when: 1) a 'while' condition becomes
-// false or 2) a 'for' loop runs out of items.
+// 但是，如果没有执行到 break 语句，循环会返回什么值呢？我们需要一个默认表达式。
+// 庆幸的是，Zig 的循环也有 'else' 子句！正如你可能已经猜到的，'else' 子句在以下情况下求值：
+// 1) 'while' 条件变为 false，或者 2) 'for' 循环遍历完了所有项目。
 //
 //     const two: u8 = while (true) break 2 else 0;         // 2
 //     const three: u8 = for ([1]u8{1}) |f| break 3 else 0; // 3
 //
-// If you do not provide an else clause, an empty one will be
-// provided for you, which will evaluate to the void type, which
-// is probably not what you want. So consider the else clause
-// essential when using loops as expressions.
+// 如果你不提供 else 子句，系统会为你提供一个空的 else 子句，其求值结果为 void 类型，
+// 这可能不是你想要的。因此，在将循环用作表达式时，请务必考虑使用 else 子句。
 //
 //     const four: u8 = while (true) {
 //         break 4;
-//     };               // <-- ERROR! Implicit 'else void' here!
+//     };               // <-- 错误！这里隐式包含了 'else void'！
 //
-// With that in mind, see if you can fix the problem with this
-// program.
+// 考虑到这一点，看看你是否能修复这个程序中的问题。
 //
 const print = @import("std").debug.print;
 
@@ -43,11 +37,10 @@ pub fn main() void {
         "Prolog",
     };
 
-    // Let's find the first language with a three-letter name and
-    // return it from the for loop.
+    // 让我们找到第一个名字为三个字母的语言，并从 for 循环中返回它。
     const current_lang: ?[]const u8 = for (langs) |lang| {
         if (lang.len == 3) break lang;
-    };
+    }else null;
 
     if (current_lang) |cl| {
         print("Current language: {s}\n", .{cl});

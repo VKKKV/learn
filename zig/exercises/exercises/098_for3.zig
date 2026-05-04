@@ -1,65 +1,58 @@
 //
-// The Zig language is in rapid development and continuously
-// improves the language constructs. Ziglings evolves with it.
+// Zig 语言正在飞速发展并不断改进语言结构。
+// Ziglings 也随之发展。
 //
-// Until version 0.11, Zig's 'for' loops did not directly
-// replicate the functionality of the C-style: "for(a;b;c)"
-// which are so well suited for iterating over a numeric
-// sequence.
+// 在 0.11 版本之前，Zig 的 'for' 循环并没有直接复制
+// C 风格的 "for(a;b;c)" 功能，该功能非常适合迭代
+// 数值序列。
 //
-// Instead, 'while' loops with counters clumsily stood in their
-// place:
+// 相反，带有计数器的 'while' 循环笨拙地替代了它们：
 //
 //     var i: usize = 0;
 //     while (i < 10) : (i += 1) {
-//         // Here variable 'i' will have each value 0 to 9.
+//         // 这里变量 'i' 将具有 0 到 9 的每个值。
 //     }
 //
-// But here we are in the glorious future and Zig's 'for' loops
-// can now take this form:
+// 但现在我们处于光荣的未来，Zig 的 'for' 循环现在
+// 可以采用这种形式：
 //
 //     for (0..10) |i| {
-//         // Here variable 'i' will have each value 0 to 9.
+//         // 这里变量 'i' 将具有 0 到 9 的每个值。
 //     }
 //
-// The key to understanding this example is to know that '0..9'
-// uses the new range syntax:
+// 理解本例的关键在于了解 '0..10' 使用了新的范围语法：
 //
-//     0..10 is a range from 0 to 9
-//     1..4  is a range from 1 to 3
+//     0..10 是一个从 0 到 9 的范围
+//     1..4  是一个从 1 到 3 的范围
 //
-//     Crucially, the end value is EXCLUSIVE.
+//     至关重要的一点是，末端值是排他的 (EXCLUSIVE)。
 //
-// At the moment, ranges in loops are only supported in 'for' loops.
+// 目前，循环中的范围仅在 'for' 循环中受支持。
 //
-// Perhaps you recall Exercise 13? We were printing a numeric
-// sequence like so:
+// 也许你还记得练习 13？我们当时像这样打印数值序列：
 //
 //     var n: u32 = 1;
 //
-//     // I want to print every number between 1 and 20 that is NOT
-//     // divisible by 3 or 5.
+//     // 我想要打印 1 到 20 之间所有“不”能被 3 或 5 整除的数字。
 //     while (n <= 20) : (n += 1) {
-//         // The '%' symbol is the "modulo" operator and it
-//         // returns the remainder after division.
+//         // '%' 符号是“取模” (modulo) 运算符，它
+//         // 返回除法后的余数。
 //         if (n % 3 == 0) continue;
 //         if (n % 5 == 0) continue;
 //         std.debug.print("{} ", .{n});
 //     }
 //
-//  Let's try out the new form of 'for' to re-implement that
-//  exercise:
+//  让我们尝试使用新形式的 'for' 来重新实现该练习：
 //
 const std = @import("std");
 
 pub fn main() void {
 
-    // I want to print every number between 1 and 20 that is NOT
-    // divisible by 3 or 5.
+    // 我想要打印 1 到 20 之间所有“不”能被 3 或 5 整除的数字。
     for (???) |n| {
 
-        // The '%' symbol is the "modulo" operator and it
-        // returns the remainder after division.
+        // '%' 符号是“取模” (modulo) 运算符，它
+        // 返回除法后的余数。
         if (n % 3 == 0) continue;
         if (n % 5 == 0) continue;
         std.debug.print("{} ", .{n});
@@ -67,15 +60,14 @@ pub fn main() void {
 
     std.debug.print("\n", .{});
 
-    // Let's also print every number from 1 through 15
+    // 让我们也打印从 1 到 15 的每个数字
     for (???) |n| {
         std.debug.print("{} ", .{n});
     }
     std.debug.print("\n", .{});
 }
 //
-// That's a bit nicer, right?
+// 这看起来更好一点，对吧？
 //
-// Of course, both 'while' and 'for' have different advantages.
-// Exercises 11, 12, and 14 would NOT be simplified by switching
-// a 'while' for a 'for'.
+// 当然，'while' 和 'for' 各有优势。
+// 练习 11、12 和 14 通过将 'while' 切换为 'for' “不会”得到简化。

@@ -1,80 +1,54 @@
 //
-// "Compile time" is a program's environment while it is being
-// compiled. In contrast, "run time" is the environment while the
-// compiled program is executing (traditionally as machine code
-// on a hardware CPU).
+// “编译时”（Compile time）是程序在被编译时的环境。相比之下，“运行时”（run time）是编译后的程序
+// 在执行时的环境（通常是在硬件 CPU 上作为机器码执行）。
 //
-// Errors make an easy example:
+// 错误就是一个简单的例子：
 //
-// 1. Compile-time error: caught by the compiler, usually
-//    resulting in a message to the programmer.
+// 1. 编译时错误：由编译器捕获，通常会向程序员显示一条消息。
 //
-// 2. Runtime error: either caught by the running program itself
-//    or by the host hardware or operating system. Could be
-//    gracefully caught and handled or could cause the computer
-//    to crash (or halt and catch fire)!
+// 2. 运行时错误：要么由运行中的程序本身捕获，要么由主机硬件或操作系统捕获。
+//    可以被优雅地捕获和处理，也可以导致计算机崩溃（或停机并起火）！
 //
-// All compiled languages must perform a certain amount of logic
-// at compile time in order to analyze the code, maintain a table
-// of symbols (such as variable and function names), etc.
+// 所有编译型语言都必须在编译时执行一定量的逻辑，以便分析代码、维护符号表（如变量和函数名）等。
 //
-// Optimizing compilers can also figure out how much of a program
-// can be pre-computed or "inlined" at compile time to make the
-// resulting program more efficient. Smart compilers can even
-// "unroll" loops, turning their logic into a fast linear
-// sequence of statements (at the usually very slight expense of
-// the increased size of the repeated code).
+// 优化型编译器还可以算出程序的哪些部分可以在编译时预计算或“内联”（inlined），从而使生成的程序更高效。
+// 智能编译器甚至可以“展开”（unroll）循环，将其逻辑转变为快速的线性语句序列
+// （通常是以略微增加重复代码的大小为代价的）。
 //
-// Zig takes these concepts further by making these optimizations
-// an integral part of the language itself!
+// Zig 将这些概念进一步推向深入，使这些优化成为语言本身不可缺的一部分！
 //
 const print = @import("std").debug.print;
 
 pub fn main() void {
-    // ALL numeric literals in Zig are of type comptime_int or
-    // comptime_float. They are of arbitrary size (as big or
-    // little as you need).
+    // Zig 中所有的数值字面量（numeric literals）都是 comptime_int 或 comptime_float 类型。
+    // 它们具有任意的大小（根据你的需要，要多大或多小都可以）。
     //
-    // Notice how we don't have to specify a size like "u8",
-    // "i32", or "f64" when we assign identifiers immutably with
-    // "const".
+    // 注意当我们使用 "const" 不可变地分配标识符时，我们不需要指定像 "u8"、"i32" 或 "f64" 这样的大小。
     //
-    // When we use these identifiers in our program, the VALUES
-    // are inserted at compile time into the executable code. The
-    // IDENTIFIERS "const_int" and "const_float" don't exist in
-    // our compiled application!
+    // 当我们在程序中使用这些标识符时，它们的值（VALUES）会在编译时插入到可执行代码中。
+    // 在编译后的应用程序中，并不存在 "const_int" 和 "const_float" 这些标识符！
     const const_int = 12345;
     const const_float = 987.654;
 
     print("Immutable: {}, {d:.3}; ", .{ const_int, const_float });
 
-    // But something changes when we assign the exact same values
-    // to identifiers mutably with "var".
+    // 但是，当我们使用 "var" 将完全相同的值可变地分配给标识符时，情况就发生了变化。
     //
-    // The literals are STILL comptime_int and comptime_float,
-    // but we wish to assign them to identifiers which are
-    // mutable at runtime.
+    // 字面量仍然是 comptime_int 和 comptime_float，但我们希望将它们分配给在运行时可变的标识符。
     //
-    // To be mutable at runtime, these identifiers must refer to
-    // areas of memory. In order to refer to areas of memory, Zig
-    // must know exactly how much memory to reserve for these
-    // values. Therefore, it follows that we just specify numeric
-    // types with specific sizes. The comptime numbers will be
-    // coerced (if they'll fit!) into your chosen runtime types.
-    // For this it is necessary to specify a size, e.g. 32 bit.
+    // 为了在运行时可变，这些标识符必须引用内存区域。为了引用内存区域，Zig 必须确切地知道要为这些值保留多少内存。
+    // 因此，我们需要指定具有特定大小的数值类型。编译时（comptime）数值将被强制转换（如果它们装得下的话！）
+    // 为你选择的运行时类型。为此，有必要指定一个大小，例如 32 位。
     var var_int = 12345;
     var var_float = 987.654;
 
-    // We can change what is stored at the areas set aside for
-    // "var_int" and "var_float" in the running compiled program.
+    // 我们可以在运行中的编译程序里，更改为 "var_int" 和 "var_float" 预留的区域中存储的内容。
     var_int = 54321;
     var_float = 456.789;
 
     print("Mutable: {}, {d:.3}; ", .{ var_int, var_float });
 
-    // Bonus: Now that we're familiar with Zig's builtins, we can
-    // also inspect the types to see what they are, no guessing
-    // needed!
+    // 额外福利：既然我们已经熟悉了 Zig 的内置函数，我们也可以检查这些类型看看它们到底是什么，无需猜测！
     print("Types: {}, {}, {}, {}\n", .{
         @TypeOf(const_int),
         @TypeOf(const_float),

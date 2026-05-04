@@ -1,27 +1,19 @@
 //
-// There have been several instances where it would have been
-// nice to use loops in our programs, but we couldn't because the
-// things we were trying to do could only be done at compile
-// time. We ended up having to do those things MANUALLY, like
-// NORMAL people. Bah! We are PROGRAMMERS! The computer should be
-// doing this work.
+// 曾有好几次，如果在程序中使用循环会很不错，但我们做不到，因为我们想做的事情只能在编译时完成。
+// 我们最终不得不像普通人一样手动完成那些工作。呸！我们是程序员！电脑应该做这些工作。
 //
-// An 'inline for' is performed at compile time, allowing you to
-// programmatically loop through a series of items in situations
-// like those mentioned above where a regular runtime 'for' loop
-// wouldn't be allowed:
+// “内联 for”（inline for）在编译时执行，允许你在上述提到的、不允许使用常规运行时 'for' 循环的情况下，
+// 以编程方式循环遍历一系列项目：
 //
 //     inline for (.{ u8, u16, u32, u64 }) |T| {
 //         print("{} ", .{@typeInfo(T).int.bits});
 //     }
 //
-// In the above example, we're looping over a list of types,
-// which are available only at compile time.
+// 在上面的例子中，我们正在循环遍历一个仅在编译时可用的类型列表。
 //
 const print = @import("std").debug.print;
 
-// Remember Narcissus from exercise 065 where we used builtins
-// for reflection? He's back and loving it.
+// 还记得练习 065 中那个我们使用内置函数进行反射的纳西瑟斯（Narcissus）吗？他回来了，并且非常喜欢这样。
 const Narcissus = struct {
     me: *Narcissus = undefined,
     myself: *Narcissus = undefined,
@@ -31,12 +23,9 @@ const Narcissus = struct {
 pub fn main() void {
     print("Narcissus has room in his heart for:", .{});
 
-    // Last time we examined the Narcissus struct, we had to
-    // manually access each of the three fields. Our 'if'
-    // statement was repeated three times almost verbatim. Yuck!
+    // 上次我们检查 Narcissus 结构体时，不得不手动访问三个字段中的每一个。我们的 'if' 语句几乎原封不动地重复了三次。讨厌！
     //
-    // Please use an 'inline for' to implement the block below
-    // for each field in the slice 'fields'!
+    // 请使用 'inline for' 为切片 'fields' 中的每个字段实现下面的块！
 
     const fields = @typeInfo(Narcissus).@"struct".fields;
 
@@ -46,9 +35,7 @@ pub fn main() void {
         }
     }
 
-    // Once you've got that, go back and take a look at exercise
-    // 065 and compare what you've written to the abomination we
-    // had there!
+    // 完成之后，回头看看练习 065，把你写的代码和那里那个令人生厌的东西对比一下！
 
     print(".\n", .{});
 }

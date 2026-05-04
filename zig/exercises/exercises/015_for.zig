@@ -1,10 +1,9 @@
 //
-// Behold the 'for' loop! For loops let you execute code for each
-// element of an array:
+// 看啊，'for' 循环！For 循环允许你为数组的每个元素执行代码：
 //
 //     for (items) |item| {
 //
-//         // Do something with item
+//         // 对 item 进行处理
 //
 //     }
 //
@@ -23,9 +22,7 @@ pub fn main() void {
 
     std.debug.print("The End.\n", .{});
 }
-// Note that 'for' loops also work on things called "slices"
-// which we'll see later.
+// 请注意，'for' 循环也适用于称为“切片” (slices) 的对象，我们稍后会看到它们。
 //
-// Also note that 'for' loops have recently become more flexible
-// and powerful (two years after this exercise was written).
-// More about that in a moment.
+// 另请注意，'for' 循环最近变得更加灵活和强大（在这个练习编写两年后）。
+// 稍后会详细介绍。

@@ -1,26 +1,18 @@
 //
-// If you thought the last exercise was a deep dive, hold onto your
-// hat because we are about to descend into the computer's molten
-// core.
+// 如果你觉得上一个练习已经很深入了，那请坐稳扶好，因为我们即将下降到计算机的“熔岩核心”。
 //
-// (Shouting) DOWN HERE, THE BITS AND BYTES FLOW FROM RAM TO THE CPU
-// LIKE A HOT, DENSE FLUID. THE FORCES ARE INCREDIBLE. BUT HOW DOES
-// ALL OF THIS RELATE TO THE DATA IN OUR ZIG PROGRAMS? LET'S HEAD
-// BACK UP TO THE TEXT EDITOR AND FIND OUT.
+// （大声喊道）在这里，比特和字节像炽热稠密的流体一样从内存（RAM）流向 CPU。
+// 这种力量是不可思议的。但这一切与我们 Zig 程序中的数据有什么关系呢？让我们回到文本编辑器去一探究竟。
 //
-// Ah, that's better. Now we can look at some familiar Zig code.
+// 啊，好多了。现在我们可以看看一些熟悉的 Zig 代码了。
 //
-// @import() adds the imported code to your own. In this case, code
-// from the standard library is added to your program and compiled
-// with it. All of this will be loaded into RAM when it runs. Oh, and
-// that thing we name "const std"? That's a struct!
+// @import() 将导入的代码添加到你自己的代码中。在这种情况下，标准库的代码被添加到你的程序中并与之一起编译。
+// 程序运行时，所有这些都将被加载到内存（RAM）中。哦，还有我们命名的 "const std"？那其实是一个结构体！
 //
 const std = @import("std");
 
-// Remember our old RPG Character struct? A struct is really just a
-// very convenient way to deal with memory. These fields (gold,
-// health, experience) are all values of a particular size. Add them
-// together and you have the size of the struct as a whole.
+// 还记得我们之前的 RPG Character 结构体吗？结构体实际上只是一种处理内存的非常方便的方式。
+// 这些字段（gold、health、experience）都是具有特定大小的值。将它们相加，你就得到了整个结构体的大小。
 
 const Character = struct {
     gold: u32 = 0,
@@ -28,11 +20,9 @@ const Character = struct {
     experience: u32 = 0,
 };
 
-// Here we create a character called "the_narrator" that is a constant
-// (immutable) instance of a Character struct. It is stored in your
-// program as data, and like the instruction code, it is loaded into
-// RAM when your program runs. The relative location of this data in
-// memory is hard-coded and neither the address nor the value changes.
+// 这里我们创建了一个名为 "the_narrator" 的角色，它是 Character 结构体的一个常量（不可变）实例。
+// 它作为数据存储在你的程序中，就像指令代码一样，在程序运行时被加载到内存中。
+// 该数据在内存中的相对位置是硬编码的，地址和值都不会改变。
 
 const the_narrator = Character{
     .gold = 12,
@@ -40,114 +30,89 @@ const the_narrator = Character{
     .experience = 9000,
 };
 
-// This "global_wizard" character is very similar. The address for
-// this data won't change, but the data itself can since this is a var
-// and not a const.
+// 这个 "global_wizard" 角色非常相似。该数据的地址不会改变，但数据本身可以改变，
+// 因为这是一个 var 而不是 const。
 
 var global_wizard = Character{};
 
-// A function is instruction code at a particular address. Function
-// parameters in Zig are always immutable. They are stored in "the
-// stack". A stack is a type of data structure and "the stack" is a
-// specific bit of RAM reserved for your program. The CPU has special
-// support for adding and removing things from "the stack", so it is
-// an extremely efficient place for memory storage.
+// 函数是位于特定地址的指令代码。Zig 中的函数参数始终是不可变的。
+// 它们存储在“栈”（the stack）中。栈是一种数据结构，而“该栈”是为你的程序保留的一块特定内存（RAM）。
+// CPU 对从“栈”中添加和删除内容有特殊支持，因此它是一个极其高效的内存存储场所。
 //
-// Also, when a function executes, the input arguments are often
-// loaded into the beating heart of the CPU itself in registers.
+// 此外，当函数执行时，输入参数通常会被加载到 CPU 核心的寄存器（registers）中。
 //
-// Our main() function here has no input parameters, but it will have
-// a stack entry (called a "frame").
+// 这里的 main() 函数没有输入参数，但它会有一个栈条目（称为“栈帧”，frame）。
 
 pub fn main() void {
 
-    // Here, the "glorp" character will be allocated on the stack
-    // because each instance of glorp is mutable and therefore unique
-    // to the invocation of this function.
+    // 在这里，"glorp" 角色将被分配在栈上，因为 glorp 的每个实例都是可变的，
+    // 因此对于该函数的每次调用都是唯一的。
 
     var glorp = Character{
         .gold = 30,
     };
 
-    // The "reward_xp" value is interesting. It's an immutable
-    // value, so even though it is local, it can be put in global
-    // data and shared between all invocations. But being such a
-    // small value, it may also simply be inlined as a literal
-    // value in your instruction code where it is used.  It's up
-    // to the compiler.
+    // "reward_xp" 的值很有趣。它是一个不可变的值，所以即使它是局部的，也可以放在全局数据中并在所有调用之间共享。
+    // 但由于它是一个很小的值，它也可能只是作为字面值内联到使用它的指令代码中。这取决于编译器。
 
     const reward_xp: u32 = 200;
 
-    // Now let's circle back around to that "std" struct we imported
-    // at the top. Since it's just a regular Zig value once it's
-    // imported, we can also assign new names for its fields and
-    // declarations. "debug" refers to another struct and "print" is a
-    // public function namespaced within THAT struct.
+    // 现在让我们回到顶部导入的 "std" 结构体。一旦导入，它就是一个普通的 Zig 值，
+    // 我们也可以为它的字段和声明分配新名称。"debug" 指向另一个结构体，
+    // 而 "print" 是该结构体命名空间内的一个公共函数。
     //
-    // Let's assign the std.debug.print function to a const named
-    // "print" so that we can use this new name later!
+    // 让我们将 std.debug.print 函数分配给一个名为 "print" 的常量，以便我们稍后可以使用这个新名称！
 
     const print = std.debug.print;
 
-    // Now let's look at assigning and pointing to values in Zig.
+    // 现在让我们来看看在 Zig 中如何分配和指向值。
     //
-    // We'll try three different ways of making a new name to access
-    // our glorp Character and change one of its values.
+    // 我们将尝试三种不同的方式来创建一个新名称，以访问我们的 glorp 角色并更改其值之一。
     //
-    // "glorp_access1" is incorrectly named! We asked Zig to set aside
-    // memory for another Character struct. So when we assign glorp to
-    // glorp_access1 here, we're actually assigning all of the fields
-    // to make a copy! Now we have two separate characters.
+    // "glorp_access1" 的命名（及类型）不符合我们的初衷！我们让 Zig 为另一个 Character 结构体预留了内存。
+    // 所以当我们在这里将 glorp 赋值给 glorp_access1 时，我们实际上是在对所有字段进行赋值，
+    // 从而创建了一个副本！现在我们有了两个独立的个体。
     //
-    // You don't need to fix this. But notice what gets printed in
-    // your program's output for this one compared to the other two
-    // assignments below!
+    // 你不需要修复这个，但请注意程序输出中这个结果与下面另外两个赋值结果的对比！
 
     var glorp_access1: Character = glorp;
     glorp_access1.gold = 111;
     print("1:{}!. ", .{glorp.gold == glorp_access1.gold});
 
-    // NOTE:
+    // 注意：
     //
-    //     If we tried to do this with a const Character instead of a
-    //     var, changing the gold field would give us a compiler error
-    //     because const values are immutable!
+    //     如果我们尝试使用 const Character 而不是 var 来执行此操作，
+    //     更改 gold 字段将导致编译器错误，因为常量值是不可变的！
     //
-    // "glorp_access2" will do what we want. It points to the original
-    // glorp's address. Also remember that we get one implicit
-    // dereference with struct fields, so accessing the "gold" field
-    // from glorp_access2 looks just like accessing it from glorp
-    // itself.
+    // "glorp_access2" 正是我们想要的。它指向原始 glorp 的地址。
+    // 还要记住，对于结构体字段，我们会获得一次隐式解引用，
+    // 因此通过 glorp_access2 访问 "gold" 字段看起来就像直接从 glorp 访问它一样。
 
     var glorp_access2: *Character = &glorp;
     glorp_access2.gold = 222;
     print("2:{}!. ", .{glorp.gold == glorp_access2.gold});
 
-    // "glorp_access3" is interesting. It's also a pointer, but it's a
-    // const. Won't that disallow changing the gold value? No! As you
-    // may recall from our earlier pointer experiments, a constant
-    // pointer can't change what it's POINTING AT, but the value at
-    // the address it points to is still mutable! So we CAN change it.
+    // "glorp_access3" 很有趣。它也是一个指针，但是它是 const 的。那不是意味着不能更改 gold 的值吗？
+    // 不！你可能还记得我们之前的指针实验，常量指针不能更改它“所指的对象”，
+    // 但它所指地址的值仍然是可变的！所以我们可以更改它。
 
     const glorp_access3: *Character = &glorp;
     glorp_access3.gold = 333;
     print("3:{}!. ", .{glorp.gold == glorp_access3.gold});
 
-    // NOTE:
+    // 注意：
     //
-    //     If we tried to do this with a *const Character pointer,
-    //     that would NOT work and we would get a compiler error
-    //     because the VALUE becomes immutable!
+    //     如果我们尝试使用 *const Character 指针来执行此操作，那将 *行不通*，
+    //     并且我们会得到编译器错误，因为 *值* 变成了不可变的！
     //
-    // Moving along...
+    // 继续……
     //
-    // When arguments are passed to a function,
-    // they are ALWAYS passed as constants within the function,
-    // regardless of how they were declared in the calling function.
+    // 当参数传递给函数时，无论它们在调用函数中是如何声明的，
+    // 它们在函数内部始终作为常量传递。
     //
-    // Example:
+    // 示例：
     // fn foo(arg: u8) void {
-    //    arg = 42; // Error, 'arg' is const!
+    //    arg = 42; // 错误，'arg' 是常量！
     // }
     //
     // fn bar() void {
@@ -156,40 +121,33 @@ pub fn main() void {
     //    ...
     // }
     //
-    // Knowing this, see if you can make levelUp() work as expected -
-    // it should add the specified amount to the supplied character's
-    // experience points.
+    // 了解了这一点，看看你是否能让 levelUp() 按预期工作——
+    // 它应该将指定的数量增加到提供的角色的经验值中。
     //
     print("XP before:{}, ", .{glorp.experience});
 
-    // Fix 1 of 2 goes here:
+    // 修复 1（共 2 个）在这里：
     levelUp(&glorp, reward_xp);
 
     print("after:{}.\n", .{glorp.experience});
 }
 
-// Fix 2 of 2 goes here:
+// 修复 2（共 2 个）在这里：
 fn levelUp(character_access: *Character, xp: u32) void {
     character_access.experience += xp;
 }
 
-// And there's more!
+// 还有更多！
 //
-// Data segments (allocated at compile time) and "the stack"
-// (allocated at run time) aren't the only places where program data
-// can be stored in memory. They're just the most efficient. Sometimes
-// we don't know how much memory our program will need until the
-// program is running. Also, there is a limit to the size of stack
-// memory allotted to programs (often set by your operating system).
-// For these occasions, we have "the heap".
+// 数据段（编译时分配）和“栈”（运行时分配）并不是程序数据在内存中存储的仅有场所。
+// 它们只是最高效的。有时我们直到程序运行时才知道需要多少内存。
+// 此外，分配给程序的栈内存大小是有限制的（通常由操作系统设定）。
+// 对于这些情况，我们有“堆”（the heap）。
 //
-// You can use as much heap memory as you like (within physical
-// limitations, of course), but it's much less efficient to manage
-// because there is no built-in CPU support for adding and removing
-// items as we have with the stack. Also, depending on the type of
-// allocation, your program MAY have to do expensive work to manage
-// the use of heap memory. We'll learn about heap allocators later.
+// 你根据需要使用尽可能多的堆内存（当然要在物理限制内），但管理它的效率要低得多，
+// 因为没有像栈那样的内置 CPU 支持来添加和删除项。
+// 此外，根据分配类型的不同，你的程序可能需要执行昂贵的工作来管理堆内存的使用。
+// 我们稍后将学习堆分配器（heap allocators）。
 //
-// Whew! This has been a lot of information. You'll be pleased to know
-// that the next exercise gets us back to learning Zig language
-// features we can use right away to do more things!
+// 呼！信息量真大。你会很高兴知道，下一个练习将带我们回到学习可以立即使用的 Zig 语言特性，
+// 去做更多的事情！

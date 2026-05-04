@@ -1,14 +1,14 @@
 //
-// Oops! This program is supposed to print a line like our Hello World
-// example. But we forgot how to import the Zig Standard Library.
+// 哎呀！这个程序本该像我们的 Hello World 示例一样打印
+// 一行文字。但我们忘记了如何导入 Zig 标准库 (Zig Standard Library)。
 //
-// The @import() function is built into Zig. It returns a value which
-// represents the imported code. It's a good idea to store the import as
-// a constant value with the same name as the import:
+// @import() 函数是 Zig 内置的。它返回一个代表被导入代码的
+// 值。将导入的值存储为一个与导入名同名的常量
+// 是个好主意：
 //
 //     const foo = @import("foo");
 //
-// Please complete the import below:
+// 请完成下方的导入：
 //
 
 const std = @import("std");
@@ -17,8 +17,8 @@ pub fn main() void {
     std.debug.print("Standard Library.\n", .{});
 }
 
-// For the curious: Imports must be declared as constants because they
-// can only be used at compile time rather than run time. Zig evaluates
-// constant values at compile time. Don't worry, we'll cover imports
-// in detail later.
-// Also see this answer: https://stackoverflow.com/a/62567550/695615
+// 好奇者的补充：导入必须声明为常量 (constant)，因为它们
+// 只能在编译时 (compile time) 而不是运行时 (run time) 使用。Zig 在
+// 编译时评估常量值。别担心，我们稍后会详细介绍
+// 导入。
+// 另请参阅此回答：https://stackoverflow.com/a/62567550/695615

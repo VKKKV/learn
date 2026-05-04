@@ -1,6 +1,5 @@
 //
-// What's really nice is that you can use a switch statement as an
-// expression to return a value.
+// 非常棒的是，你可以将 switch 语句用作表达式来返回一个值。
 //
 //     const a = switch (x) {
 //         1 => 9,
@@ -30,13 +29,12 @@ pub fn main() void {
             25 => 'Y',
             26 => 'Z',
             else => '!',
-            // As in the last exercise, please add the 'else' clause
-            // and this time, have it return an exclamation mark '!'.
+            // 和上一个练习一样，请添加 'else' 子句，这次让它返回一个感叹号 '!'。
         };
 
         std.debug.print("{c}", .{real_char});
-        // Note: "{c}" forces print() to display the value as a character.
-        // Can you guess what happens if you remove the "c"? Try it!
+        // 注意："{c}" 强制 print() 将值显示为字符。
+        // 你能猜到如果去掉 "c" 会发生什么吗？试试看！
     }
 
     std.debug.print("\n", .{});

@@ -1,121 +1,94 @@
 //
-// The functionality of the standard library is becoming increasingly
-// important in Zig. First of all, it is helpful to take a look at how
-// the individual functions are implemented. Because this is wonderfully
-// suitable as a template for your own functions. In addition, these
-// standard functions are part of the basic configuration of Zig.
+// 标准库的功能在 Zig 中变得越来越重要。首先，查看各个函数
+// 的实现方式很有帮助。因为这非常适合作为你自己函数的模板。
+// 此外，这些标准函数是 Zig 基本配置的一部分。
 //
-// This means that they are always available on every system.
-// Therefore it is worthwhile to deal with them also in Ziglings.
-// It's a great way to learn important skills. For example, it is
-// often necessary to process large amounts of data from files.
-// And for this sequential reading and processing, Zig provides some
-// useful functions, which we will take a closer look at in the coming
-// exercises.
+// 这意味着它们在每个系统上始终可用。因此，在 Ziglings 中
+// 处理它们也是值得的。这是学习重要技能的好方法。例如，
+// 处理来自文件的大量数据通常是必要的。对于这种顺序读取
+// 和处理，Zig 提供了一些有用的函数，我们将在接下来的练习中
+// 仔细研究。
 //
-// A nice example of this has been published on the Zig homepage,
-// replacing the somewhat dusty 'Hello world!
+// Zig 主页上发布了一个很好的例子，取代了那个有些陈旧的 'Hello world!'。
 //
-// Nothing against 'Hello world!', but it just doesn't do justice
-// to the elegance of Zig and that's a pity, if someone takes a short,
-// first look at the homepage and doesn't get 'enchanted'. And for that
-// the present example is simply better suited and we will therefore
-// use it as an introduction to tokenizing, because it is wonderfully
-// suited to understand the basic principles.
+// 并不是说 'Hello world!' 不好，但它只是无法体现 Zig 的优雅，
+// 如果有人只是在主页上简短地看一眼而没有被“迷住”，那就太可惜了。
+// 为此，当前的例子更合适，因此我们将使用它作为分词 (tokenizing) 的介绍，
+// 因为它非常适合理解基本原则。
 //
-// In the following exercises we will also read and process data from
-// large files, it will then be clearer to you how useful all this is.
+// 在接下来的练习中，我们还将读取和处理大文件中的数据，届时你会更清楚
+// 这一切是多么有用。
 //
-// Let's start with the analysis of the example from the Zig homepage
-// and explain the most important things.
+// 让我们从分析 Zig 主页上的示例开始，解释最重要的事情。
 //
 //    const std = @import("std");
 //
-//    // Here a function from the Standard library is defined,
-//    // which transfers numbers from a string into the respective
-//    // integer values.
+//    // 这里定义了一个来自标准库的函数，它将字符串中的数字转换为相应的整数值。
 //    const parseInt = std.fmt.parseInt;
 //
-//    // Defining a test case
+//    // 定义一个测试用例
 //    test "parse integers" {
 //
-//        // Four numbers are passed in a string.
-//        // Please note that the individual values are separated
-//        // either by a space or a comma.
+//        // 字符串中传递了四个数字。请注意，各个值由空格或逗号分隔。
 //        const input = "123 67 89,99";
 //
-//        // In order to be able to process the input values,
-//        // memory is required. An allocator is defined here for
-//        // this purpose.
+//        // 为了能够处理输入值，需要内存。为此目的在这里定义了一个分配器。
 //        const gpa = std.testing.allocator;
 //
-//        // An array into which the numbers are stored is initialized.
+//        // 初始化一个用于存储数字的数组。
 //        var list: std.ArrayList(u32) = .empty;
 //
-//        // This way you can never forget what is urgently needed
-//        // and the compiler doesn't grumble either.
+//        // 这样你就永远不会忘记迫切需要的东西，编译器也不会抱怨。
 //        defer list.deinit(gpa);
 //
-//        // Now it gets exciting:
-//        // A standard tokenizer is called (Zig has several) and
-//        // used to locate the positions of the respective separators
-//        // (we remember, space and comma) and pass them to an iterator.
+//        // 现在激动人心的时刻到了：调用一个标准分词器 (tokenizeAny)（Zig 有好几个），
+//        // 用于定位各个分隔符（我们记得，空格和逗号）的位置，并将它们传递给一个迭代器。
 //        var it = std.mem.tokenizeAny(u8, input, " ,");
 //
-//        // The iterator can now be processed in a loop and the
-//        // individual numbers can be transferred.
+//        // 现在可以在循环中处理迭代器，并传输各个数字。
 //        while (it.next()) |num| {
-//            // But be careful: The numbers are still only available
-//            // as strings. This is where the integer parser comes
-//            // into play, converting them into real integer values.
+//            // 但要小心：这些数字目前仍仅以字符串形式提供。这就是整数解析器
+//            // 发挥作用的地方，将它们转换为真正的整数值。
 //            const n = try parseInt(u32, num, 10);
 //
-//            // Finally the individual values are stored in the array.
+//            // 最后，将各个值存储在数组中。
 //            try list.append(gpa, n);
 //        }
 //
-//        // For the subsequent test, a second static array is created,
-//        // which is directly filled with the expected values.
+//        // 对于后续测试，创建一个第二个静态数组，直接填入预期值。
 //        const expected = [_]u32{ 123, 67, 89, 99 };
 //
-//        // Now the numbers converted from the string can be compared
-//        // with the expected ones, so that the test is completed
-//        // successfully.
+//        // 现在可以将从字符串转换而来的数字与预期的数字进行比较，从而成功完成测试。
 //        for (expected, list.items) |exp, actual| {
 //            try std.testing.expectEqual(exp, actual);
 //        }
 //    }
 //
-// So much for the example from the homepage.
-// Let's summarize the basic steps again:
+// 以上就是来自主页的示例。
+// 让我们再次总结基本步骤：
 //
-// - We have a set of data in sequential order, separated from each other
-//   by means of various characters.
+// - 我们有一组按顺序排列的数据，彼此通过各种字符分隔。
 //
-// - For further processing, for example in an array, this data must be
-//   read in, separated and, if necessary, converted into the target format.
+// - 为了进一步处理（例如在数组中），必须读入、分离这些数据，
+//   并在必要时将其转换为目标格式。
 //
-// - We need a buffer that is large enough to hold the data.
+// - 我们需要一个足够大的缓冲区来容纳数据。
 //
-// - This buffer can be created either statically at compile time, if the
-//   amount of data is already known, or dynamically at runtime by using
-//   a memory allocator.
+// - 如果数据量已知，可以在编译时静态创建此缓冲区；如果数据量在运行时确定，
+//   则可以通过使用内存分配器动态创建。
 //
-// - The data are divided by means of Tokenizer at the respective
-//   separators and stored in the reserved memory. This usually also
-//   includes conversion to the target format.
+// - 通过分词器在各个分隔符处划分数据，并存储在预留的内存中。这通常还
+//   包括到目标格式的转换。
 //
-// - Now the data can be conveniently processed further in the correct format.
+// - 现在可以方便地以正确的格式进一步处理数据。
 //
-// These steps are basically always the same.
-// Whether the data is read from a file or entered by the user via the
-// keyboard, for example, is irrelevant. Only subtleties are distinguished
-// and that's why Zig has different tokenizers. But more about this in
-// later exercises.
+// 这些步骤基本上总是一样的。
+// 例如，数据是从文件读取还是由用户通过键盘输入无关紧要。
+// 只是在细微之处有所区别，这就是为什么 Zig 有不同的分词器。
+// 但关于这一点，将在以后的练习中详细介绍。
 //
-// Now we also want to write a small program to tokenize some data,
-// after all we need some practice. Suppose we want to count the words
-// of this little poem:
+// 现在我们也想编写一个短程序来对一些数据进行分词，毕竟我们需要一些练习。
+// 假设我们要数一数这首小诗的单词：
 //
 //      My name is Ozymandias, King of Kings;
 //      Look on my Works, ye Mighty, and despair!
@@ -127,22 +100,22 @@ const print = std.debug.print;
 
 pub fn main() !void {
 
-    // our input
+    // 我们的输入
     const poem =
         \\My name is Ozymandias, King of Kings;
         \\Look on my Works, ye Mighty, and despair!
     ;
 
-    // now the tokenizer, but what do we need here?
+    // 现在是分词器，但这里我们需要什么？
     var it = std.mem.tokenizeAny(u8, poem, ???);
 
-    // print all words and count them
+    // 打印所有单词并计数
     var cnt: usize = 0;
     while (it.next()) |word| {
         cnt += 1;
         print("{s}\n", .{word});
     }
 
-    // print the result
+    // 打印结果
     print("This little poem has {d} words!\n", .{cnt});
 }
