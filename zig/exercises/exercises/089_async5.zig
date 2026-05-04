@@ -1,34 +1,27 @@
 //
-// One of the most important features of the new Io system is
-// structured cancellation!
+// 新 Io 系统最重要的特性之一是结构化取消（structured cancellation）！
 //
-// Every Future has a .cancel() method that:
-//   1. Requests the task to stop (via error.Canceled at the
-//      next "cancellation point")
-//   2. BLOCKS until the task actually finishes
-//   3. Returns whatever result the task produced
+// 每个 Future 都有一个 .cancel() 方法，它：
+//   1. 请求任务停止（在下一个“取消点”通过 error.Canceled）
+//   2. “阻塞”直到任务实际完成
+//   3. 返回任务产生的任何结果
 //
-// A "cancellation point" is any Io function that can return
-// error.Canceled - most commonly io.sleep():
+// “取消点”是任何可以返回 error.Canceled 的 Io 函数——最常见的是 io.sleep()：
 //
 //     fn myTask(io: std.Io) u32 {
 //         io.sleep(...) catch |err| switch (err) {
-//             error.Canceled => return 0,  // error handle
+//             error.Canceled => return 0,  // 错误处理
 //         };
 //         return 42;
 //     }
 //
-// This is fundamentally different from killing a thread -
-// the task gets a chance to clean up and return a value!
+// 这与杀死线程有本质的不同——任务有机会进行清理并返回一个值！
 //
-// Remember: both .await() and .cancel() block and return the
-// result. The only difference is that .cancel() also sends
-// the cancellation request. And both are idempotent — calling
-// either one again just returns the same result.
+// 记住：.await() 和 .cancel() 都会阻塞并返回结果。唯一的区别是 .cancel() 还会发送取消请求。
+// 而且两者都是幂等的——再次调用其中任何一个都只会返回相同的结果。
 //
-// Fix this program: the slow task would take 10 seconds,
-// but we cancel it after 1 second. The task should detect
-// the cancellation and return early.
+// 修复此程序：慢速任务本来需要 10 秒，但我们在 1 秒后将其取消。
+// 任务应该检测到取消并提前返回。
 //
 const std = @import("std");
 const print = std.debug.print;
@@ -37,15 +30,15 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
 
     var future = io.async(slowTask, .{io});
-    defer _ = future.cancel(io); // safety net
+    defer _ = future.cancel(io); // 安全网
 
-    // Wait 1 second, then cancel instead of waiting the full 10.
+    // 等待 1 秒，然后取消而不是等待完整的 10 秒。
     io.sleep(std.Io.Duration.fromSeconds(1), .awake) catch {};
 
     print("Canceling slow task...\n", .{});
 
-    // We don't want to wait 10 seconds!
-    // Which Future method requests cancellation AND returns the result?
+    // 我们不想等 10 秒！
+    // 哪个 Future 方法会请求取消“并”返回结果？
     const result = future.???(io);
 
     print("Task returned: {}\n", .{result});
@@ -54,7 +47,7 @@ pub fn main(init: std.process.Init) !void {
 fn slowTask(io: std.Io) u32 {
     print("Starting long computation...\n", .{});
 
-    // Try to sleep for 10 seconds - but we might get canceled!
+    // 尝试休眠 10 秒——但我们可能会被取消！
     io.sleep(std.Io.Duration.fromSeconds(10), .awake) catch |err| switch (err) {
         error.Canceled => {
             print("Task was canceled, cleaning up.\n", .{});

@@ -1,41 +1,35 @@
 //
-// The 'for' loop is not just limited to looping over one or two
-// items. Let's try an example with a whole bunch!
+// 'for' 循环不仅限于迭代一两个项目。让我们尝试一个包含一大堆项目的例子！
 //
-// But first, there's one last thing we've avoided mentioning
-// until now: The special range that leaves off the last value:
+// 但首先，还有最后一件我们一直避免提及的事情：
+// 省略最后一个值的特殊范围：
 //
 //     for ( things, 0.. ) |t, i| { ... }
 //
-// That's how we tell Zig that we want to get a numeric value for
-// every item in "things", starting with 0.
+// 这样我们就可以告诉 Zig，我们想为 "things" 中的每个项目获取一个数值，
+// 从 0 开始。
 //
-// A nice feature of these index ranges is that you can have them
-// start with any number you choose. The first value of "i" in
-// this example will be 500, then 501, 502, etc.:
+// 这些索引范围的一个不错功能是，你可以让它们从你选择的任何数字开始。
+// 在这个例子中，"i" 的第一个值将是 500，然后是 501，502，等等：
 //
 //     for ( things, 500.. ) |t, i| { ... }
 //
-// Remember our RPG characters? They had the following
-// properties, which we stored in a struct type:
+// 还记得我们的 RPG 角色吗？他们有以下属性，我们将其存储在一个结构体类型中：
 //
 //     class
 //     gold
 //     experience
 //
-// What we're going to do now is store the same RPG character
-// data, but in a separate array for each property.
+// 我们现在要做的是存储相同的 RPG 角色数据，但为每个属性使用一个独立的数组。
 //
-// It might look a little awkward, but let's bear with it.
+// 这可能看起来有点别扭，但让我们忍受一下。
 //
-// We've started writing a program to print a numbered list of
-// characters with each of their properties, but it needs a
-// little help:
+// 我们开始编写一个程序来打印角色的编号列表及其每个属性，但它需要一点帮助：
 //
 const std = @import("std");
 const print = std.debug.print;
 
-// This is the same character role enum we've seen before.
+// 这是我们之前见过的相同角色职业枚举。
 const Role = enum {
     wizard,
     thief,
@@ -44,13 +38,13 @@ const Role = enum {
 };
 
 pub fn main() void {
-    // Here are the three "property" arrays:
+    // 这里是三个“属性”数组：
     const roles = [4]Role{ .wizard, .bard, .bard, .warrior };
     const gold = [4]u16{ 25, 11, 5, 7392 };
     const experience = [4]u8{ 40, 17, 55, 21 };
 
-    // We would like to number our list starting with 1, not 0.
-    // How do we do that?
+    // 我们想让我们的列表从 1 而不是 0 开始编号。
+    // 我们该怎么做？
     for (roles, gold, experience, ???) |c, g, e, i| {
         const role_name = switch (c) {
             .wizard => "Wizard",
@@ -68,51 +62,40 @@ pub fn main() void {
     }
 }
 //
-// By the way, storing our character data in arrays like this
-// isn't *just* a silly way to demonstrate multi-object 'for'
-// loops.
+// 顺便说一句，像这样将角色数据存储在数组中并“不仅仅”是
+// 演示多对象 'for' 循环的一种愚蠢方式。
 //
-// It's *also* a silly way to introduce a concept called
-// "data-oriented design".
+// 这“也是”引入所谓“面向数据设计” (data-oriented design) 概念的一种愚蠢方式。
 //
-// Let's use a metaphor to build up an intuition for what this is
-// all about:
+// 让我们用一个比喻来建立对这一切是什么的直观理解：
 //
-// Let's say you've been tasked with grabbing three glass
-// marbles, three spoons, and three feathers from a magic bag.
-// But you can't use your hands to grab them. Instead, you must
-// use a marble scoop, spoon magnet, and feather tongs to grab
-// each type of object.
+// 假设你被要求从一个魔法袋中抓取三个玻璃球、三个勺子和三根羽毛。
+// 但你不能用手去抓它们。相反，你必须使用玻璃球铲、勺子磁铁
+// 和羽毛钳来抓取每种类型的对象。
 //
-// Now, would you rather use the magic bag:
+// 现在，你更愿意使用哪种魔法袋：
 //
-// A. Grouped the items in clusters so you have to pick up one
-//    marble, then one spoon, then one feather?
+// A. 将物品集群分组，这样你必须拿起一个玻璃球，然后是一个勺子，
+//    然后是一根羽毛？
 //
 //    OR
 //
-// B. Grouped the items by type so you can pick up all of the
-//    marbles at once, then all the spoons, then all of the
-//    feathers?
+// B. 按类型对物品进行分组，这样你可以一次拿起所有的玻璃球，
+//    然后是所有的勺子，最后是所有的羽毛？
 //
-// If this metaphor is working, hopefully, it's clear that the 'B'
-// option would be much more efficient.
+// 如果这个比喻起作用了，希望你能明白 'B' 选项会高效得多。
 //
-// Well, it probably comes as little surprise that storing and
-// using data in a sequential and uniform fashion is also more
-// efficient for modern CPUs.
+// 那么，对于现代 CPU 来说，以顺序且统一的方式存储和使用数据
+// 也会更有效率，这可能不足为奇。
 //
-// Decades of OOP practices have steered people towards grouping
-// different data types together into mixed-type "objects" with
-// the intent that these are easier on the human mind.
-// Data-oriented design groups data by type in a way that is
-// easier on the computer.
+// 数十年的 OOP 实践引导人们将不同的数据类型组合在一起，形成
+// 混合类型的“对象”，意在使这些对人类思维更容易理解。
+// 面向数据设计按类型对数据进行分组，这种方式对计算机更容易。
 //
-// With clever language design, maybe we can have both.
+// 通过巧妙的语言设计，也许我们可以两者兼得。
 //
-// In the Zig community, you may see the difference in groupings
-// presented with the terms "Array of Structs" (AoS) versus
-// "Struct of Arrays" (SoA).
+// 在 Zig 社区中，你可能会看到以术语 "Array of Structs" (AoS)
+// 与 "Struct of Arrays" (SoA) 表示的分组差异。
 //
 // To envision these two designs in action, imagine an array of
 // RPG character structs, each containing three different data
@@ -120,7 +103,6 @@ pub fn main() void {
 // three arrays of one data type each, like those in the exercise
 // above (SoA).
 //
-// For a more practical application of "data-oriented design"
-// watch the following talk from Andrew Kelley, the creator of Zig:
+// 有关“面向数据设计”的更实际应用，请观看 Zig 创建者 Andrew Kelley 的以下演讲：
 // https://vimeo.com/649009599
 //

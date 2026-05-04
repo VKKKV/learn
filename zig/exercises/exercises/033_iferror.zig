@@ -1,19 +1,17 @@
 //
-// Let's revisit the very first error exercise. This time, we're going to
-// look at an error-handling variation of the "if" statement.
+// 让我们回顾一下第一个错误练习。这一次，我们将研究 "if" 语句的一种错误处理变体。
 //
 //     if (foo) |value| {
 //
-//         // foo was NOT an error; value is the non-error value of foo
+//         // foo 不是错误；value 是 foo 的非错误值
 //
 //     } else |err| {
 //
-//         // foo WAS an error; err is the error value of foo
+//         // foo 是一个错误；err 是 foo 的错误值
 //
 //     }
 //
-// We'll take it even further and use a switch statement to handle
-// the error types.
+// 我们将更进一步，使用 switch 语句来处理错误类型。
 //
 //     if (foo) |value| {
 //         ...
@@ -40,15 +38,14 @@ pub fn main() void {
         } else |err| switch (err) {
             MyNumberError.TooBig => std.debug.print(">4. ", .{}),
             MyNumberError.TooSmall => std.debug.print("<4. ", .{}),
-            // Please add a match for TooSmall here and have it print: "<4. "
+            // 请在此处为 TooSmall 添加匹配项，并让它打印："<4. "
         }
     }
 
     std.debug.print("\n", .{});
 }
 
-// This time we'll have numberMaybeFail() return an error union rather
-// than a straight error.
+// 这一次我们将让 numberMaybeFail() 返回一个错误联合（error union），而不是直接返回错误。
 fn numberMaybeFail(n: u8) MyNumberError!u8 {
     if (n > 4) return MyNumberError.TooBig;
     if (n < 4) return MyNumberError.TooSmall;

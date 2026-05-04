@@ -1,7 +1,7 @@
 //
-// Quiz time. See if you can make this program work!
+// 测验时间。看看你是否能让这个程序运行！
 //
-// Solve this any way you like, just be sure the output is:
+// 用你喜欢的任何方式解决这个问题，只要确保输出是：
 //
 //     my_num=42
 //
@@ -19,7 +19,7 @@ pub fn main() !void {
     try stdout.print("my_num={}\n", .{my_num});
 }
 
-// This function is obviously weird and non-functional. But you will not be changing it for this quiz.
+// 这个函数显然很奇怪且没有实际功能。但在本次测验中你不需要更改它。
 fn getNumber() NumError!u32 {
     if (false) return NumError.IllegalNumber;
     return 42;

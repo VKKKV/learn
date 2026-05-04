@@ -1,17 +1,15 @@
 //
-// Another common problem is a block of code that could exit in multiple
-// places due to an error - but that needs to do something before it
-// exits (typically to clean up after itself).
+// 另一个常见问题是，一个代码块可能由于错误而在多个地方退出，
+// 但在退出前需要执行某些操作（通常是为了清理工作）。
 //
-// An "errdefer" is a defer that only runs if the block exits with an error:
+// "errdefer" 是一种只有在代码块以错误退出时才会运行的 defer：
 //
 //     {
 //         errdefer cleanup();
 //         try canFail();
 //     }
 //
-// The cleanup() function is called ONLY if the "try" statement returns an
-// error produced by canFail().
+// 只有当 "try" 语句返回 canFail() 产生的错误时，才会调用 cleanup() 函数。
 //
 const std = @import("std");
 
@@ -20,7 +18,7 @@ var counter: u32 = 0;
 const MyErr = error{ GetFail, IncFail };
 
 pub fn main() void {
-    // We simply quit the entire program if we fail to get a number:
+    // 如果我们获取数字失败，我们就简单地退出整个程序：
     const a: u32 = makeNumber() catch return;
     const b: u32 = makeNumber() catch return;
 
@@ -30,13 +28,12 @@ pub fn main() void {
 fn makeNumber() MyErr!u32 {
     std.debug.print("Getting number...", .{});
 
-    // Please make the "failed" message print ONLY if the makeNumber()
-    // function exits with an error:
+    // 请使 "failed" 消息仅在 makeNumber() 函数以错误退出时打印：
     errdefer std.debug.print("failed!\n", .{});
 
-    var num = try getNumber(); // <-- This could fail!
+    var num = try getNumber(); // <-- 这可能会失败！
 
-    num = try increaseNumber(num); // <-- This could ALSO fail!
+    num = try increaseNumber(num); // <-- 这也可能会失败！
 
     std.debug.print("got {}. ", .{num});
 
@@ -44,15 +41,15 @@ fn makeNumber() MyErr!u32 {
 }
 
 fn getNumber() MyErr!u32 {
-    // I _could_ fail...but I don't!
+    // 我 *可能* 会失败...但我没有！
     return 4;
 }
 
 fn increaseNumber(n: u32) MyErr!u32 {
-    // I fail after the first time you run me!
+    // 在你第一次运行我之后，我就失败了！
     if (counter > 0) return MyErr.IncFail;
 
-    // Sneaky, weird global stuff.
+    // 鬼鬼祟祟、奇怪的全局变量操作。
     counter += 1;
 
     return n + 1;

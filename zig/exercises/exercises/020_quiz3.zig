@@ -1,9 +1,8 @@
 //
-// Let's see if we can make use of some of the things we've learned so far.
-// We'll create two functions: one that contains a "for" loop and one
-// that contains a "while" loop.
+// 让我们看看是否能利用目前所学的一些知识。
+// 我们将创建两个函数：一个包含 "for" 循环，另一个包含 "while" 循环。
 //
-// Both of these are simply labeled "loop" below.
+// 下面这两个都被简单地标记为 "loop"。
 //
 const std = @import("std");
 
@@ -14,12 +13,11 @@ pub fn main() void {
     std.debug.print("\n", .{});
 }
 
-// You won't see this every day: a function that takes an array with
-// exactly four u16 numbers. This is not how you would normally pass
-// an array to a function. We'll learn about slices and pointers in
-// a little while. For now, we're using what we know.
+// 你不会每天都见到这种用法：一个接受恰好包含四个 u16 数字的数组的函数。
+// 这通常不是向函数传递数组的方式。我们稍后会学习切片 (slices) 和指针 (pointers)。
+// 目前，我们先使用已知的知识。
 //
-// This function prints, but does not return anything.
+// 这个函数只打印，不返回任何内容。
 //
 fn printPowersOfTwo(numbers: [4]u16) void {
     for (numbers) |n| {
@@ -27,9 +25,8 @@ fn printPowersOfTwo(numbers: [4]u16) void {
     }
 }
 
-// This function bears a striking resemblance to twoToThe() in the last
-// exercise. But don't be fooled! This one does the math without the aid
-// of the standard library!
+// 这个函数与上一个练习中的 twoToThe() 非常相似。但不要被骗了！
+// 这个是在没有标准库帮助的情况下进行计算的！
 //
 fn twoToThe(number: u16) u16 {
     var n: u16 = 0;

@@ -1,36 +1,32 @@
 //
-// Struct types are always "anonymous" until we give them a name:
+// 结构体类型在被命名之前始终是“匿名”的：
 //
 //     struct {};
 //
-// So far, we've been giving struct types a name like so:
+// 到目前为止，我们一直在像这样给结构体类型起名：
 //
 //     const Foo = struct {};
 //
-// * The value of @typeName(Foo) is "<filename>.Foo".
+// * @typeName(Foo) 的值是 "<文件名>.Foo"。
 //
-// A struct is also given a name when you return it from a
-// function:
+// 当你从函数返回一个结构体时，它也会被赋予一个名称：
 //
 //     fn Bar() type {
 //         return struct {};
 //     }
 //
-//     const MyBar = Bar();  // store the struct type
-//     const bar = Bar() {}; // create instance of the struct
+//     const MyBar = Bar();  // 存储结构体类型
+//     const bar = Bar() {}; // 创建结构体实例
 //
-// * The value of @typeName(Bar()) is "<filename>.Bar()".
-// * The value of @typeName(MyBar) is "<filename>.Bar()".
-// * The value of @typeName(@TypeOf(bar)) is "<filename>.Bar()".
+// * @typeName(Bar()) 的值是 "<文件名>.Bar()"。
+// * @typeName(MyBar) 的值是 "<文件名>.Bar()"。
+// * @typeName(@TypeOf(bar)) 的值是 "<文件名>.Bar()"。
 //
-// You can also have completely anonymous structs. The value
-// of @typeName(struct {}) is "<filename>.<function>__struct_<nnn>".
+// 你也可以拥有完全匿名的结构体。@typeName(struct {}) 的值是 "<文件名>.<函数>__struct_<数字>"。
 //
 const print = @import("std").debug.print;
 
-// This function creates a generic data structure by returning an
-// anonymous struct type (which will no longer be anonymous AFTER
-// it's returned from the function).
+// 该函数通过返回一个匿名结构体类型来创建泛型数据结构（该类型在从函数返回“之后”将不再是匿名的）。
 fn Circle(comptime T: type) type {
     return struct {
         center_x: T,
@@ -41,12 +37,10 @@ fn Circle(comptime T: type) type {
 
 pub fn main() void {
     //
-    // See if you can complete these two variable initialization
-    // expressions to create instances of circle struct types
-    // which can hold these values:
+    // 看看你是否能完成这两个变量初始化表达式，以创建可以保存这些值的圆形结构体实例：
     //
-    // * circle1 should hold i32 integers
-    // * circle2 should hold f32 floats
+    // * circle1 应该保存 i32 整数
+    // * circle2 应该保存 f32 浮点数
     //
     const circle1 = ??? {
         .center_x = 25,
@@ -75,11 +69,10 @@ pub fn main() void {
     });
 }
 
-// Perhaps you remember the "narcissistic fix" for the type name
-// in Ex. 065? We're going to do the same thing here: use a hard-
-// coded slice to return the type name. That's just so our output
-// looks prettier. Indulge your vanity. Programmers are beautiful.
+// 或许你还记得练习 065 中针对类型名称的“自恋修复”？我们在这里也要做同样的事情：
+// 使用硬编码的切片来返回类型名称。这只是为了让我们的输出看起来更漂亮。
+// 沉溺于你的虚荣心吧。程序员是美丽的。
 fn stripFname(mytype: []const u8) []const u8 {
     return mytype[22..];
 }
-// The above would be an instant red flag in a "real" program.
+// 以上代码在“真实”程序中会立即引起警觉。

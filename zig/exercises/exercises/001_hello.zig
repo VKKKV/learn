@@ -1,18 +1,18 @@
 //
-// Oh no, this is supposed to print "Hello world!" but it needs
-// your help.
+// 糟糕，这段代码本该打印 "Hello world!"，但它需要
+// 你的帮助。
 //
-// Zig functions are private by default, but the main() function
-// must be public.
+// Zig 函数默认是私有的 (private)，但 main() 函数
+// 必须是公有的 (public)。
 //
-// A function is made public with the "pub" statement like so:
+// 使用 "pub" 语句可以让函数变为公有，如下所示：
 //
 //     pub fn foo() void {
 //         ...
 //     }
 //
-// Perhaps knowing this will help solve the errors we're getting
-// with this little program?
+// 或许了解这一点能帮我们解决这个小程序
+// 产生的错误？
 //
 const std = @import("std");
 

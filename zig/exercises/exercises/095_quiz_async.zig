@@ -1,33 +1,30 @@
 //
-// Quiz Time — Async I/O!
+// 测验时间 —— 异步 I/O！
 //
-// Doctor Zoraptera's insect simulation is going well, but she
-// realized that her virtual garden needs weather data! Insects
-// behave differently depending on temperature, humidity, and
-// wind conditions.
+// Zoraptera 博士的昆虫模拟进展顺利，但她
+// 意识到她的虚拟花园需要天气数据！昆虫
+// 的行为根据温度、湿度和风力条件而有所不同。
 //
-// She has set up three weather sensors around the garden that
-// measure conditions in parallel and report their readings
-// through a shared data channel. A collector task gathers the
-// readings, and after all sensors have reported, a garden
-// report is printed.
+// 她在花园周围设置了三个天气传感器，它们
+// 并行测量环境并报告读数
+// 通过一个共享数据通道。一个收集器任务收集这些
+// 读数，在所有传感器报告完毕后，将打印花园报告。
 //
-// But Doctor Z rushed through the code (she was being chased
-// by a grasshopper) and left several bugs. Can you fix them?
+// 但 Z 博士匆忙编写了代码（她当时正被一只蚱蜢追赶），
+// 留下了几个 bug。你能修复它们吗？
 //
-// Here's what the program should do:
-//   1. Three sensor tasks send exactly 3 readings each through
-//      a Queue
-//   2. A collector task receives readings concurrently,
-//      protected by a Mutex
-//   3. After all sensors finish, the queue is closed
-//   4. The final report is written in a cancel-protected section
+// 程序应该执行的操作：
+//   1. 三个传感器任务通过队列各自发送正好 3 个读数
+//   2. 一个收集器任务并发接收读数，
+//      并受互斥锁 (Mutex) 保护
+//   3. 所有传感器完成后，关闭队列
+//   4. 最终报告在取消受保护部分中编写
 //
 // *************************************************************
-// *                A NOTE ABOUT THIS EXERCISE                 *
+// *                关于本练习的说明                           *
 // *                                                           *
-// * This quiz uses concepts from exercises 085-094.           *
-// * There are 6 bugs to fix — look for the ???s!              *
+// * 本测验使用来自练习 085-094 的概念。                       *
+// * 有 6 个 bug 需要修复 —— 请寻找 ???！                      *
 // *                                                           *
 // *************************************************************
 //
@@ -49,8 +46,8 @@ const GardenWeather = struct {
     mutex: std.Io.Mutex = .init,
 
     fn addReading(self: *GardenWeather, io: std.Io, reading: Reading) void {
-        // Bug 1: The collector needs to lock before modifying
-        // shared state. What Mutex method acquires the lock?
+        // Bug 1: 收集器在修改共享状态之前需要锁定。
+        // 哪种 Mutex 方法可以获取锁？
         self.mutex.???(io) catch return;
         defer self.mutex.unlock(io);
 
@@ -71,40 +68,39 @@ pub fn main(init: std.process.Init) !void {
     var reading_buf: [8]Reading = undefined;
     var queue: std.Io.Queue(Reading) = .init(&reading_buf);
 
-    // The collector must run concurrently so it can process
-    // readings while the sensors are still sending.
-    // Start it FIRST to ensure its concurrency unit is reserved.
+    // 收集器必须并发运行，以便在传感器仍在发送时处理读数。
+    // 先启动它，以确保保留其并发单元。
     //
-    // Bug 2: The collector needs guaranteed concurrency.
-    // What method ensures a separate unit of concurrency?
-    // (Don't forget: it can fail!)
+    // Bug 2: 收集器需要保证的并发。
+    // 哪种方法可以确保独立的并发单元？
+    // (别忘了：它可能会失败！)
     var collector_future = try io.???(collector, .{ io, &queue, &weather });
     defer _ = collector_future.cancel(io);
 
-    // Sensor group: the sensors can use async — they just need
-    // to run, and async is more portable.
+    // 传感器组：传感器可以使用 async —— 它们只需要运行即可，
+    // 而且 async 的移植性更好。
     var sensors: std.Io.Group = .init;
 
     sensors.async(io, sensor, .{ io, &queue, .thermometer, 20 });
     sensors.async(io, sensor, .{ io, &queue, .hygrometer, 60 });
     sensors.async(io, sensor, .{ io, &queue, .anemometer, 10 });
 
-    // Bug 3: Wait for ALL sensors to finish sending their readings.
-    // What Group method blocks until all tasks complete?
+    // Bug 3: 等待所有传感器完成发送读数。
+    // 哪种 Group 方法会阻塞直到所有任务完成？
     try sensors.???(io);
 
-    // All sensors done — close the queue so the collector knows
-    // there's no more data coming.
+    // 所有传感器已完成 —— 关闭队列，以便收集器知道
+    // 不再有数据。
     queue.close(io);
 
-    // Bug 4: How do we wait for the collector to drain the remaining queue?
+    // Bug 4: 我们如何等待收集器排空剩余的队列？
     _ = collector_future.???(io);
 
-    // Now write the garden report. This is critical — it must
-    // NOT be interrupted, even if something tries to cancel us!
+    // 现在编写花园报告。这很关键 —— 它绝不能
+    // 被中断，即使有人试图取消我们！
     //
-    // Bug 5: Protect this section from cancellation.
-    // What Io method swaps the cancel protection state?
+    // Bug 5: 保护此部分不被取消。
+    // 哪种 Io 方法可以交换取消保护状态？
     const old_protection = io.???(.blocked);
     defer _ = io.???(old_protection);
 
@@ -117,7 +113,7 @@ fn sensor(
     sensor_type: SensorType,
     base_value: i32,
 ) void {
-    // Each sensor takes exactly 3 measurements.
+    // 每个传感器测量正好 3 次。
     for (1..4) |i| {
         io.sleep(std.Io.Duration.fromMilliseconds(100), .awake) catch return;
 
@@ -126,8 +122,8 @@ fn sensor(
             .value = base_value + @as(i32, @intCast(i)),
         };
 
-        // Bug 6: Send the reading into the queue.
-        // What Queue method sends a single element?
+        // Bug 6: 将读数发送到队列中。
+        // 哪种 Queue 方法可以发送单个元素？
         queue.???(io, reading) catch return;
     }
 }
@@ -160,28 +156,28 @@ fn printGardenReport(weather: *GardenWeather) void {
     }
 }
 
-// Further reading for the curious:
+// 为好奇者准备的进一步阅读：
 //
-// This quiz covered the main async I/O primitives:
-//   io.async()              - launch a task (may run inline)
-//   io.concurrent()         - guaranteed unit of concurrency
-//   Future.await/cancel     - collect or cancel a single task
-//   Group.async/await/cancel - manage fire-and-forget tasks
-//   Select.async/await      - race tasks, act on first completion
-//   Queue                   - bounded channel between tasks
-//   Mutex                   - protect shared state
-//   CancelProtection        - shield critical sections
+// 本测验涵盖了主要的异步 I/O 原语：
+//   io.async()              - 启动一个任务 (可能内联运行)
+//   io.concurrent()         - 保证并发单元
+//   Future.await/cancel     - 收集或取消单个任务
+//   Group.async/await/cancel - 管理即发即弃 (fire-and-forget) 任务
+//   Select.async/await      - 竞争任务，在第一个任务完成后执行操作
+//   Queue                   - 任务之间的有界通道
+//   Mutex                   - 保护共享状态
+//   CancelProtection        - 保护临界区
 //
-// There are more synchronization primitives we didn't cover:
-//   Condition  - wait for a condition to become true
-//   RwLock     - multiple readers OR one writer
-//   Semaphore  - limit concurrent access to a resource
-//   Futex      - low-level wait/wake on a memory address
-//   Batch      - submit multiple I/O operations at once
+// 还有更多我们没有涵盖的同步原语：
+//   Condition  - 等待条件变为真
+//   RwLock     - 多个读者或一个写者
+//   Semaphore  - 限制对资源的并发访问
+//   Futex      - 内存地址上的低级等待/唤醒
+//   Batch      - 一次提交多个 I/O 操作
 //
-// The key insight: all of these work through the Io VTable,
-// so your code is portable across backends — whether Threaded
-// (OS thread pool), or Evented (M:N green threads / fibers
-// that can provide concurrency even on a single OS thread).
+// 关键见解：所有这些都通过 Io VTable 工作，
+// 因此你的代码可以在后端之间移植 —— 无论是 Threaded
+// (操作系统线程池)，还是 Evented (M:N 绿线程 / 纤程
+// 即使在单个操作系统线程上也可以提供并发性)。
 //
-// Doctor Zoraptera approves.
+// Zoraptera 博士对此表示赞赏。

@@ -1,11 +1,10 @@
 //
-//    "Trunks and tails
-//     Are handy things"
+//    "鼻子和尾巴，
+//     都是有用的东西。"
 
-//     from Holding Hands
-//       by Lenore M. Link
+//     摘自 Lenore M. Link 的《手拉手》
 //
-// Now that we have tails all figured out, can you implement trunks?
+// 现在我们已经搞定了尾巴，你能实现象鼻（trunks）吗？
 //
 const std = @import("std");
 
@@ -15,16 +14,16 @@ const Elephant = struct {
     trunk: ?*Elephant = null,
     visited: bool = false,
 
-    // Elephant tail methods!
+    // 大象尾巴方法！
     pub fn getTail(self: *Elephant) *Elephant {
-        return self.tail.?; // Remember, this means "orelse unreachable"
+        return self.tail.?; // 记住，这意味着 "orelse unreachable"
     }
 
     pub fn hasTail(self: *Elephant) bool {
         return (self.tail != null);
     }
 
-    // Your Elephant trunk methods go here!
+    // 你的大象鼻子方法写在这里！
     // ---------------------------------------------------
 
     pub fn getTrunk(self: *Elephant) *Elephant {
@@ -42,7 +41,7 @@ const Elephant = struct {
     }
 
     pub fn print(self: *Elephant) void {
-        // Prints elephant letter and [v]isited
+        // 打印大象字母和 [v]isited（已访问状态）
         const v: u8 = if (self.visited) 'v' else ' ';
         std.debug.print("{u}{u} ", .{ self.letter, v });
     }
@@ -53,11 +52,11 @@ pub fn main() void {
     var elephantB = Elephant{ .letter = 'B' };
     var elephantC = Elephant{ .letter = 'C' };
 
-    // We link the elephants so that each tail "points" to the next.
+    // 我们链接大象，使每条尾巴都“指向”下一头。
     elephantA.tail = &elephantB;
     elephantB.tail = &elephantC;
 
-    // And link the elephants so that each trunk "points" to the previous.
+    // 并链接大象，使每个鼻子都“指向”前一头。
     elephantB.trunk = &elephantA;
     elephantC.trunk = &elephantB;
 
@@ -66,16 +65,16 @@ pub fn main() void {
     std.debug.print("\n", .{});
 }
 
-// This function visits all elephants twice, tails to trunks.
+// 此函数访问所有大象两次，从尾巴到鼻子。
 fn visitElephants(first_elephant: *Elephant) void {
     var e = first_elephant;
 
-    // We follow the tails!
+    // 我们跟着尾巴走！
     while (true) {
         e.print();
         e.visit();
 
-        // This gets the next elephant or stops.
+        // 获取下一头大象或停止。
         if (e.hasTail()) {
             e = e.getTail();
         } else {
@@ -83,11 +82,11 @@ fn visitElephants(first_elephant: *Elephant) void {
         }
     }
 
-    // We follow the trunks!
+    // 我们跟着鼻子走！
     while (true) {
         e.print();
 
-        // This gets the previous elephant or stops.
+        // 获取前一头大象或停止。
         if (e.hasTrunk()) {
             e = e.getTrunk();
         } else {

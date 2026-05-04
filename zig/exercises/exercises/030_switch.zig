@@ -1,8 +1,7 @@
 //
-// The "switch" statement lets you match the possible values of an
-// expression and perform a different action for each.
+// "switch" 语句允许你匹配表达式的可能值，并为每个值执行不同的操作。
 //
-// This switch:
+// 这个 switch：
 //
 //     switch (players) {
 //         1 => startOnePlayerGame(),
@@ -13,7 +12,7 @@
 //         }
 //     }
 //
-// Is equivalent to this if/else:
+// 等同于这个 if/else:
 //
 //     if (players == 1) startOnePlayerGame();
 //     else if (players == 2) startTwoPlayerGame();
@@ -39,14 +38,13 @@ pub fn main() void {
             8 => std.debug.print("H", .{}),
             9 => std.debug.print("I", .{}),
             10 => std.debug.print("J", .{}),
-            // ... we don't need everything in between ...
+            // ... 我们不需要中间的所有内容 ...
             25 => std.debug.print("Y", .{}),
             26 => std.debug.print("Z", .{}),
             else => std.debug.print("?", .{}),
-            // Switch statements must be "exhaustive" (there must be a
-            // match for every possible value).  Please add an "else"
-            // to this switch to print a question mark "?" when c is
-            // not one of the existing matches.
+            // Switch 语句必须是“穷举式” (exhaustive) 的（必须匹配所有可能的值）。
+            // 请为此 switch 添加一个 "else"，以便当 c 不属于任何现有匹配项时
+            // 打印一个问号 "?"。
         }
     }
 

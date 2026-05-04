@@ -1,10 +1,7 @@
 //
-// Grouping values in structs is not merely convenient. It also allows
-// us to treat the values as a single item when storing them, passing
-// them to functions, etc.
+// 在结构体中组合值不仅是为了方便。它还允许我们在存储、传递给函数等操作时将这些值视为一个整体。
 //
-// This exercise demonstrates how we can store structs in an array and
-// how doing so lets us print them using a loop.
+// 本练习演示了我们如何将结构体存储在数组中，以及如何通过循环来打印它们。
 //
 const std = @import("std");
 
@@ -33,15 +30,14 @@ pub fn main() void {
         .experience = 10,
     };
 
-    // Please add "Zump the Loud" with the following properties:
+    // 请添加 "Zump the Loud"，具有以下属性：
     //
     //     role       bard
     //     gold       10
     //     health     100
     //     experience 20
     //
-    // Feel free to run this program without adding Zump. What does
-    // it do and why?
+    // 你可以试着在不添加 Zump 的情况下运行这个程序。它会做什么，为什么？
     //
     chars[1] = Character{
         .role = Role.bard,
@@ -50,7 +46,7 @@ pub fn main() void {
         .experience = 20,
     };
 
-    // Printing all RPG characters in a loop:
+    // 在循环中打印所有 RPG 角色：
     for (chars, 0..) |c, num| {
         std.debug.print("Character {} - G:{} H:{} XP:{}\n", .{
             num + 1, c.gold, c.health, c.experience,
@@ -58,10 +54,8 @@ pub fn main() void {
     }
 }
 
-// If you tried running the program without adding Zump as mentioned
-// above, you get what appear to be "garbage" values. In debug mode
-// (which is the default), Zig writes the repeating pattern "10101010"
-// in binary (or 0xAA in hex) to all undefined locations to make them
-// easier to spot when debugging.
+// 如果你尝试像上面提到的那样在不添加 Zump 的情况下运行程序，你会得到看起来像是 “垃圾” 的值。
+// 在调试模式（默认模式）下，Zig 会在所有未定义的位置写入二进制重复模式 "10101010"（或十六进制的 0xAA），
+// 以便在调试时更容易发现它们。
 //
-// AWESOME!
+// 太棒了！

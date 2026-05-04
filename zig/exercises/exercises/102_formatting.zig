@@ -1,84 +1,64 @@
 //
-// Terminals have come a long way over the years. Starting with
-// monochrome lines on flickering CRT monitors and continuously
-// improving to today's modern terminal emulators with sharp
-// images, true color, fonts, ligatures, and characters in every
-// known language.
+// 终端这些年来取得了长足的进步。从闪烁的 CRT 显示器上的
+// 单色行开始，不断改进到如今拥有清晰图像、真彩色、
+// 字体、连字以及支持各种已知语言字符的现代终端模拟器。
 //
-// Formatting our results to be appealing and allow quick visual
-// comprehension of the information is what users desire. <3
+// 用户希望我们的结果格式美观，并能快速视觉理解信息。<3
 //
-// C set string formatting standards over the years, and Zig is
-// following suit and growing daily. Due to this growth, there is
-// no official documentation for standard library features such
-// as string formatting.
+// C 语言多年来设定了字符串格式化标准，Zig 也不甘落后，日益壮大。
+// 由于这种增长，目前还没有针对标准库功能（如字符串格式化）的官方文档。
 //
-// Therefore, the comments for the print() function are the only
-// way to definitively learn how to format strings in Zig:
+// 因此，print() 函数的注释是学习如何在 Zig 中格式化字符串的唯一权威途径：
 //
 //     https://ziglang.org/documentation/master/std/#std.Io.Writer.print
 //
-// Zig already has a very nice selection of formatting options.
-// These can be used in different ways, but generally to convert
-// numerical values into various text representations. The results
-// can be used for direct output to a terminal or stored for
-// later use or written to a file. The latter is useful when
-// large amounts of data are to be processed by other programs.
+// Zig 已经有了非常丰富的格式化选项。这些选项可以通过不同方式使用，
+// 但通常用于将数值转换为各种文本表示形式。结果可用于
+// 直接输出到终端，或者存储起来供以后使用，或者写入文件。
+// 当大量数据需要由其他程序处理时，后者非常有用。
 //
-// In Ziglings, we are concerned with the output to the console.
-// But since the formatting instructions for files are the same,
-// what you learn applies universally.
+// 在 Ziglings 中，我们关注的是控制台输出。
+// 但由于文件的格式化指令是相同的，你所学的知识具有普遍适用性。
 //
-// Since we write to "debug" output in Ziglings, our answers
-// usually look something like this:
+// 由于我们在 Ziglings 中向 "debug" 输出写入，我们的答案通常如下所示：
 //
 //      print("Text {placeholder} another text \n", .{foo});
 //
-// In addition to being replaced with foo in this example, the
-// {placeholder} in the string can also have formatting applied.
-// How does that work?
+// 在这个例子中，除了被替换为 foo 之外，字符串中的 {placeholder}
+// 也可以应用格式化。那是如何运作的呢？
 //
-// This actually happens in several stages. In one stage, escape
-// sequences are evaluated. The one we've seen the most
-// (including the example above) is "\n" which means "line feed".
-// Whenever this statement is found, a new line is started in the
-// output. Escape sequences can also be written one after the
-// other, e.g. "\n\n" will cause two line feeds.
+// 这实际上分几个阶段发生。在一个阶段中，转义序列被评估。
+// 我们见得最多的一个（包括上面的例子）是 "\n"，意为“换行”。
+// 每当发现这个语句时，输出中就会开始新的一行。转义序列也可以
+// 一个接一个地写，例如 "\n\n" 会导致两次换行。
 //
-// By the way, the result of these escape sequences is passed
-// directly to the terminal program. Other than translating them
-// into control codes, escape sequences have nothing to do with
-// Zig. Zig knows nothing about "line feeds" or "tabs" or
-// "bells".
+// 顺便说一句，这些转义序列的结果直接传递给终端程序。
+// 除了将它们翻译成控制代码外，转义序列与 Zig 没有关系。
+// Zig 对“换行”、“制表符”或“铃声”一无所知。
 //
-// The formatting that Zig *does* perform itself is found in the
-// curly brackets: "{placeholder}". Formatting instructions in
-// the placeholder will determine how the corresponding value,
-// e.g. foo, is displayed.
+// Zig “确实”自己执行的格式化位于大括号内："{placeholder}"。
+// 占位符中的格式化指令将决定对应的值（如 foo）如何显示。
 //
-// And this is where it gets exciting, because print() accepts a
-// variety of formatting instructions. It's basically a tiny
-// language of its own. Here's a numeric example:
+// 这就是令人兴奋的地方，因为 print() 接受多种格式化指令。
+// 它基本上是一门微型的独立语言。这是一个数值示例：
 //
 //     print("Catch-0x{x:0>4}.", .{twenty_two});
 //
-// This formatting instruction outputs a hexadecimal number with
-// leading zeros:
+// 此格式化指令输出带有前导零的十六进制数：
 //
 //     Catch-0x0016.
 //
-// Or you can center-align a string like so:
+// 或者你可以像这样居中对齐字符串：
 //
 //     print("{s:*^20}\n", .{"Hello!"});
 //
-// Output:
+// 输出：
 //
 //     *******Hello!*******
 //
-// Let's try making use of some formatting. We've decided that
-// the one thing missing from our lives is a multiplication table
-// for all numbers from 1-15. We want the table to be nice and
-// neat, with numbers in straight columns like so:
+// 让我们尝试利用一些格式化。我们认为生活中唯一缺少的是
+// 一个 1-15 所有数字的乘法表。我们希望表格整洁美观，
+// 数字排列成笔直的列，如下所示：
 //
 //      X |  1   2   3   4   5  ...
 //     ---+---+---+---+---+---+
@@ -94,47 +74,44 @@
 //
 //      ...
 //
-// Without string formatting, this would be a more challenging
-// assignment because the number of digits in the numbers varies
-// from 1 to 3. But formatting can help us with that.
+// 如果没有字符串格式化，这将是一个更具挑战性的任务，
+// 因为数字的位数从 1 到 3 不等。但格式化可以帮助我们解决这个问题。
 //
 const std = @import("std");
 const print = std.debug.print;
 
 pub fn main() !void {
-    // Max number to multiply
+    // 要相乘的最大值
     const size = 15;
 
-    // Print the header:
+    // 打印页眉：
     //
-    // We start with a single 'X' for the diagonal.
+    // 我们以单个 'X' 开始对角线。
     print("\n X |", .{});
 
-    // Header row with all numbers from 1 to size.
+    // 包含从 1 到 size 的所有数字的标题行。
     for (0..size) |n| {
         print("{d:>3} ", .{n + 1});
     }
     print("\n", .{});
 
-    // Header column rule line.
+    // 标题列分隔线。
     var n: u8 = 0;
     while (n <= size) : (n += 1) {
         print("---+", .{});
     }
     print("\n", .{});
 
-    // Now the actual table. (Is there anything more beautiful
-    // than a well-formatted table?)
+    // 现在是实际的表格。（还有什么比格式精美的表格更漂亮的吗？）
     for (0..size) |a| {
         print("{d:>2} |", .{a + 1});
 
         for (0..size) |b| {
-            // What formatting is needed here to make our columns
-            // nice and straight?
+            // 这里需要什么格式化来使我们的列整齐划一？
             print("{???} ", .{(a + 1) * (b + 1)});
         }
 
-        // After each row we use double line feed:
+        // 每行之后我们使用双换行符：
         print("\n\n", .{});
     }
 }

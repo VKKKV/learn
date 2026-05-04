@@ -1,35 +1,32 @@
 //
-// Zig 'while' statements can have an optional 'continue expression'
-// which runs every time the while loop continues (either at the
-// end of the loop or when an explicit 'continue' is invoked - we'll
-// try those out next):
+// Zig 的 'while' 语句可以有一个可选的“继续表达式” (continue expression)，
+// 它在每次 while 循环继续时运行（无论是在循环结束时，还是在调用显式的
+// 'continue' 时——我们接下来会尝试这些）：
 //
 //     while (condition) : (continue expression) {
 //         ...
 //     }
 //
-// Example:
+// 示例：
 //
 //     var foo = 2;
 //     while (foo < 10) : (foo += 2) {
-//         // Do something with even numbers less than 10...
+//         // 处理小于 10 的偶数...
 //     }
 //
-// See if you can re-write the last exercise using a continue
-// expression:
+// 看看你是否能使用继续表达式重写上一个练习：
 //
 const std = @import("std");
 
 pub fn main() void {
     var n: u32 = 2;
 
-    // Please set the continue expression so that we get the desired
-    // results in the print statement below.
-    while (n < 1000) : (n *= 2) {
-        // Print the current number
+    // 请设置继续表达式，以便我们在下面的打印语句中得到预期的结果。
+    while (n < 1024) : (n *= 2) {
+        // 打印当前数字
         std.debug.print("{} ", .{n});
     }
 
-    // As in the last exercise, we want this to result in "n=1024"
+    // 就像上一个练习一样，我们希望结果是 "n=1024"
     std.debug.print("n={}\n", .{n});
 }

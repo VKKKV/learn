@@ -1,8 +1,6 @@
 //
-// There is also an 'inline while'. Just like 'inline for', it
-// loops at compile time, allowing you to do all sorts of
-// interesting things not possible at runtime. See if you can
-// figure out what this rather bonkers example prints:
+// 还有一个“内联 while”（inline while）。就像 'inline for' 一样，它在编译时循环，
+// 允许你做各种运行时无法实现的有趣事情。看看你是否能弄清楚这个相当疯狂的例子打印了什么：
 //
 //     const foo = [3]*const [5]u8{ "~{s}~", "<{s}>", "d{s}b" };
 //     comptime var i = 0;
@@ -11,55 +9,41 @@
 //         print(foo[i] ++ "\n", .{foo[i]});
 //     }
 //
-// You haven't taken off that wizard hat yet, have you?
+// 你还没摘下那顶巫师帽，对吧？
 //
 const print = @import("std").debug.print;
 
 pub fn main() void {
-    // Here is a string containing a series of arithmetic
-    // operations and single-digit decimal values. Let's call
-    // each operation and digit pair an "instruction".
+    // 这是一个包含一系列算术运算和个位十进制值的字符串。让我们把每个运算符和数字对称为一个“指令”（instruction）。
     const instructions = "+3 *5 -2 *2";
 
-    // Here is a u32 variable that will keep track of our current
-    // value in the program at runtime. It starts at 0, and we
-    // will get the final value by performing the sequence of
-    // instructions above.
+    // 这是一个 u32 变量，用于在运行时跟踪程序中的当前值。它从 0 开始，
+    // 我们将通过执行上述指令序列得到最终值。
     var value: u32 = 0;
 
-    // This "index" variable will only be used at compile time in
-    // our loop.
+    // 这个 "index" 变量将仅在我们的循环中在编译时使用。
     comptime var i = 0;
 
-    // Here we wish to loop over each "instruction" in the string
-    // at compile time.
+    // 在这里，我们希望在编译时循环遍历字符串中的每个“指令”。
     //
-    // Please fix this to loop once per "instruction":
+    // 请修复此代码，使其每个“指令”循环一次：
     ??? (i < instructions.len) : (???) {
 
-        // This gets the digit from the "instruction". Can you
-        // figure out why we subtract '0' from it?
+        // 这将从“指令”中获取数字。你能弄清楚为什么我们要从中减去 '0' 吗？
         const digit = instructions[i + 1] - '0';
 
-        // This 'switch' statement contains the actual work done
-        // at runtime. At first, this doesn't seem exciting...
+        // 这个 'switch' 语句包含运行时完成的实际工作。起初，这似乎并不令人兴奋...
         switch (instructions[i]) {
             '+' => value += digit,
             '-' => value -= digit,
             '*' => value *= digit,
             else => unreachable,
         }
-        // ...But it's quite a bit more exciting than it first appears.
-        // The 'inline while' no longer exists at runtime and neither
-        // does anything else not touched directly by runtime
-        // code. The 'instructions' string, for example, does not
-        // appear anywhere in the compiled program because it's
-        // not used by it!
+        // ...但它比看起来要有趣得多。'inline while' 在运行时不再存在，任何未被运行时代码直接触及的其他东西也不存在。
+        // 例如，'instructions' 字符串不会出现在编译后的程序中的任何地方，因为它没有被程序使用！
         //
-        // So in a very real sense, this loop actually converts
-        // the instructions contained in a string into runtime
-        // code at compile time. Guess we're compiler writers
-        // now. See? The wizard hat was justified after all.
+        // 所以从真正意义上讲，这个循环实际上在编译时将字符串中包含的指令转换为了运行时代码。
+        // 看来我们现在是编译器编写者了。看到了吗？巫师帽终究是名副其实的。
     }
 
     print("{}\n", .{value});

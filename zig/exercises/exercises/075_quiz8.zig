@@ -1,11 +1,9 @@
 //
-// Quiz Time!
+// 测验时间！
 //
-// Let's revisit the Hermit's Map from Quiz 7.
+// 让我们回顾一下练习 7 中的隐士地图。
 //
-// Oh, don't worry, it's not nearly as big without all the
-// explanatory comments. And we're only going to change one part
-// of it.
+// 哦，别担心，没有了所有的解释性注释，它远没有那么大。而且我们只打算改变其中的一部分。
 //
 const print = @import("std").debug.print;
 
@@ -23,9 +21,7 @@ var d = Place{ .name = "Dogwood Grove" };
 var e = Place{ .name = "East Pond" };
 var f = Place{ .name = "Fox Pond" };
 
-// Remember how we didn't have to declare the numeric type of the
-// place_count because it is only used at compile time? That
-// probably makes a lot more sense now. :-)
+// 还记得我们为什么不需要声明 place_count 的数值类型吗？因为它只在编译时使用。现在这听起来可能更有道理了。:-)
 const place_count = 6;
 
 const Path = struct {
@@ -34,8 +30,7 @@ const Path = struct {
     dist: u8,
 };
 
-// Okay, so as you may recall, we had to create each Path struct
-// by hand and each one took 5 lines of code to define:
+// 好的，正如你可能回想起来的，我们不得不手工创建每个 Path 结构体，每个结构体需要 5 行代码来定义：
 //
 //    Path{
 //        .from = &a, // from: Archer's Point
@@ -43,17 +38,14 @@ const Path = struct {
 //        .dist = 2,
 //    },
 //
-// Well, armed with the knowledge that we can run code at compile
-// time, we can perhaps shorten this a bit with a simple function
-// instead.
+// 那么，凭借着我们可以在编译时运行代码的知识，也许我们可以通过一个简单的函数来缩短这一过程。
 //
-// Please fill in the body of this function!
+// 请填写这个函数的函数体！
 fn makePath(from: *Place, to: *Place, dist: u8) Path {
 
 }
 
-// Using our new function, these path definitions take up considerably less
-// space in our program now!
+// 使用我们的新函数，这些路径定义现在在我们的程序中占用的空间大大减少了！
 const a_paths = [_]Path{makePath(&a, &b, 2)};
 const b_paths = [_]Path{ makePath(&b, &a, 2), makePath(&b, &d, 1) };
 const c_paths = [_]Path{ makePath(&c, &d, 3), makePath(&c, &e, 2) };
@@ -61,21 +53,18 @@ const d_paths = [_]Path{ makePath(&d, &b, 1), makePath(&d, &c, 3), makePath(&d, 
 const e_paths = [_]Path{ makePath(&e, &c, 2), makePath(&e, &f, 1) };
 const f_paths = [_]Path{makePath(&f, &d, 7)};
 //
-// But is it more readable? That could be argued either way.
+// 但它更具可读性吗？这可能两方面都有道理。
 //
-// We've seen that it is possible to parse strings at compile
-// time, so the sky's really the limit on how fancy we could get
-// with this.
+// 我们已经看到在编译时解析字符串是可能的，所以我们可以玩出的花样真的是不可限量的。
 //
-// For example, we could create our own "path language" and
-// create Paths from that. Something like this, perhaps:
+// 例如，我们可以创建我们自己的“路径语言”，并据此创建路径（Paths）。也许像这样：
 //
 //    a -> (b[2])
 //    b -> (a[2] d[1])
 //    c -> (d[3] e[2])
 //    ...
 //
-// Feel free to implement something like that as a SUPER BONUS EXERCISE!
+// 欢迎将此类功能作为“超级额外练习”来实现！
 
 const TripItem = union(enum) {
     place: *const Place,
@@ -151,10 +140,10 @@ const HermitsNotebook = struct {
 };
 
 pub fn main() void {
-    const start = &a; // Archer's Point
-    const destination = &f; // Fox Pond
+    const start = &a; // 弓箭手角 (Archer's Point)
+    const destination = &f; // 狐狸池塘 (Fox Pond)
 
-    // We could either have this:
+    // 我们可以采用这种方式：
     //
     //   a.paths = a_paths[0..];
     //   b.paths = b_paths[0..];
@@ -163,7 +152,7 @@ pub fn main() void {
     //   e.paths = e_paths[0..];
     //   f.paths = f_paths[0..];
     //
-    // or this comptime wizardry:
+    // 或者采用这种编译时奇技淫巧（comptime wizardry）：
     //
     const letters = [_][]const u8{ "a", "b", "c", "d", "e", "f" };
     inline for (letters) |letter| {
