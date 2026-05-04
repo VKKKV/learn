@@ -48,7 +48,7 @@ pub fn main() void {
 
     // 哎呀！我们不能让 'me' 和 'myself' 字段保持未定义状态。请在这里设置它们：
     narcissus.me = &narcissus;
-    narcissus.??? = ???;
+    narcissus.myself = &narcissus;
 
     // 这从三个独立的引用中确定了一个“同级类型”（peer type）（它们碰巧都是同一个对象）。
     const Type1 = @TypeOf(narcissus, narcissus.me.*, narcissus.myself.*);
@@ -57,7 +57,7 @@ pub fn main() void {
     // 但它没有。（见上文。）
     //
     // 这个修复非常微妙，但却大不相同！
-    const Type2 = narcissus.fetchTheMostBeautifulType();
+    const Type2 = Narcissus.fetchTheMostBeautifulType();
 
     // 现在我们打印一段关于纳西瑟斯（Narcissus）的简洁陈述。
     print("A {s} loves all {s}es. ", .{
@@ -94,15 +94,15 @@ pub fn main() void {
     //     };
     //
     // 请完成这些 'if' 语句，以便当字段类型为 'void'（这是一种不占任何空间的零比特类型！）时，不打印字段名称：
-    if (fields[0].??? != void) {
+    if (fields[0].type != void) {
         print(" {s}", .{fields[0].name});
     }
 
-    if (fields[1].??? != void) {
+    if (fields[1].type != void) {
         print(" {s}", .{fields[1].name});
     }
 
-    if (fields[2].??? != void) {
+    if (fields[2].type != void) {
         print(" {s}", .{fields[2].name});
     }
 
@@ -122,9 +122,7 @@ pub fn main() void {
 //
 // 我们将在练习 070 中再次见到 @typeName。现在，你可以看到它接受一个类型（Type）并返回一个 u8 “字符串”。
 fn maximumNarcissism(myType: type) []const u8 {
-    const find = @import("std").mem.find;
-
-    // 将 "065_builtins2.Narcissus" 转换为 "Narcissus"
     const name = @typeName(myType);
-    return name[find(u8, name, ".").? + 1 ..];
+    const dot_pos = @import("std").mem.indexOfScalar(u8, name, '.').?;
+    return name[dot_pos + 1 ..];
 }

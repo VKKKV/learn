@@ -1,4 +1,4 @@
-//
+// TODO
 // 你也可以在函数参数前加上 'comptime'，以强制传递给函数的参数必须在编译时已知。
 // 实际上我们一直在使用这样的函数，即 std.debug.print()：
 //
@@ -30,7 +30,7 @@ const Schooner = struct {
         // 我们只想让它“明白我的意思”并继续工作。
         //
         // 请更改此设置，使 0 比例改为 1。
-        if (my_scale == 0) @compileError("Scale 1:0 is not valid!");
+        if (my_scale == 1) @compileError("Scale 1:0 is not valid!");
 
         self.scale = my_scale;
         self.hull_length /= my_scale;

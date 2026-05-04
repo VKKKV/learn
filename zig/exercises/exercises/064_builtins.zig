@@ -47,7 +47,7 @@ pub fn main() void {
     // 在实践中，我们通常先注意到溢出的值，然后必须反向追踪到导致溢出的操作。
     //
     // 如果在将 5 加到 a 的过程中完全没有溢出，'my_result' 会持有什值？将答案写入 'expected_result'。
-    const expected_result: u8 = ???;
+    const expected_result: u8 = 0b10010;
     print(". Without overflow: {b:0>8}. ", .{expected_result});
 
     print("Furthermore, ", .{});
@@ -60,6 +60,6 @@ pub fn main() void {
     //
     // 现在轮到你了。看看你是否能修复这个尝试使用此内置函数来反转 u8 整数位的代码。
     const input: u8 = 0b11110000;
-    const tupni: u8 = @bitReverse(input, tupni);
+    const tupni: u8 = @bitReverse(input);
     print("{b:0>8} backwards is {b:0>8}.\n", .{ input, tupni });
 }

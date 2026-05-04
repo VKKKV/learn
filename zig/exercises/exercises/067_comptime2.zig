@@ -28,7 +28,7 @@ pub fn main() void {
     //
     // 在这个人为设计的例子中，我们决定使用一个变量计数来分配一些数组！但缺少了一些东西...
     //
-    var count = 0;
+    comptime var count = 0;
 
     count += 1;
     const a1: [count]u8 = .{'A'} ** count;
