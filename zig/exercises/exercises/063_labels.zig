@@ -109,8 +109,8 @@ pub fn main() void {
         // 如果我们走到了这一步，说明这种食物所需的所有配料都是顾客想要的。
         //
         // 请从循环中返回这种食物。
-        break;
-    };
+        break :food_loop food;
+    } else menu[0];
     // ^ 哎呀！我们忘了在找不到请求的配料时，返回“通心粉加奶酪”（Mac & Cheese）作为默认食物。
 
     print("Enjoy your {s}!\n", .{meal.name});
