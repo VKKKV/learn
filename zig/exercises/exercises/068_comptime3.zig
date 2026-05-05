@@ -1,4 +1,4 @@
-// TODO
+//
 // 你也可以在函数参数前加上 'comptime'，以强制传递给函数的参数必须在编译时已知。
 // 实际上我们一直在使用这样的函数，即 std.debug.print()：
 //
@@ -20,8 +20,8 @@ const Schooner = struct {
     bowsprit_length: u32 = 34,
     mainmast_height: u32 = 95,
 
-    fn scaleMe(self: *Schooner, comptime scale: u32) void {
-        comptime var my_scale = scale;
+    fn scaleMe(self: *Schooner, scale: u32) void {
+        var my_scale = scale;
 
         // 我们在这里做了一些很酷的事情：我们预见到了意外尝试创建 1:0 比例的可能性。
         // 我们并没有让这在运行时导致除以零错误，而是将其转换为了编译错误。
@@ -30,7 +30,7 @@ const Schooner = struct {
         // 我们只想让它“明白我的意思”并继续工作。
         //
         // 请更改此设置，使 0 比例改为 1。
-        if (my_scale == 1) @compileError("Scale 1:0 is not valid!");
+        if (my_scale == 0) my_scale = 1;
 
         self.scale = my_scale;
         self.hull_length /= my_scale;

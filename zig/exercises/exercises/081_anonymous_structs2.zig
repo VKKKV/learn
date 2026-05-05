@@ -34,7 +34,7 @@ pub fn main() void {
 }
 
 // 请完成这个打印代表圆形的匿名结构体的函数。
-fn printCircle(???) void {
+fn printCircle(circle: anytype) void {
     print("x:{} y:{} radius:{}\n", .{
         circle.center_x,
         circle.center_y,

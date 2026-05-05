@@ -64,7 +64,7 @@ fn printSequence(my_seq: anytype) void {
             print("Array:", .{});
 
             // 遍历 my_seq 中的项目。
-            for (???) |s| {
+            for (my_seq) |s| {
                 print("{}", .{s});
             }
         },
@@ -75,7 +75,7 @@ fn printSequence(my_seq: anytype) void {
 
             // 遍历 my_seq 中的项目，直到遇到哨兵值。
             var i: usize = 0;
-            while (??? != my_sentinel) {
+            while (my_seq[i] != my_sentinel) {
                 print("{}", .{my_seq[i]});
                 i += 1;
             }

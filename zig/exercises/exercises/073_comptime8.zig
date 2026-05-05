@@ -30,12 +30,12 @@ const llamas = [llama_count]u32{ 5, 10, 15, 20, 25 };
 
 pub fn main() void {
     // 我们本来想获取最后一只驼羊（llama）。请修复这个简单的错误，使断言（assertion）不再失败。
-    const my_llama = getLlama(5);
+    const my_llama = getLlama(4);
 
     print("My llama value is {}.\n", .{my_llama});
 }
 
-fn getLlama(i: usize) u32 {
+fn getLlama(comptime i: usize) u32 {
     // 我们在这个函数的顶部放置了一个守卫断言 assert() 以防止出错。这里的 'comptime' 关键字意味着错误将在我们编译时被捕获！
     //
     // 如果没有 'comptime'，这仍然可以工作，但断言会在运行时因“恐慌”（PANIC）而失败，那就不太妙了。

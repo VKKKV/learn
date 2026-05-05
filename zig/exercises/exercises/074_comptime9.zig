@@ -24,11 +24,11 @@ fn makeCreature(comptime count: usize, comptime fmt: []const u8) [count]Animal {
         start, // 准备开始一种新动物。
         l, // 这意味着我们见过 "l" 了，所以如果我们看到 "m"，我们就知道这是一只驼羊。
     };
-    var state = State.start;
+    comptime var state = State.start;
 
     // 我们返回一个代表该生物的动物数组。（这就是为什么我们真的需要 'count' 参数。数组需要一个大小。）
-    var animals: [count]Animal = .{undefined} ** count;
-    var next_animal: usize = 0;
+    comptime var animals: [count]Animal = .{undefined} ** count;
+    comptime var next_animal: usize = 0;
 
     inline for (fmt) |char| {
 
@@ -48,7 +48,7 @@ fn makeCreature(comptime count: usize, comptime fmt: []const u8) [count]Animal {
                 // @compileError 允许我们在出错时立即停止构建。它类似于 @compileLog，但它打印一条消息而不是检查值。
                 //
                 // 你认为鳄鱼（Gators）会怎样？它们是与其他动物结合，还是这是一个错误？
-                'g' => ???,
+                'g' => @compileError("Gators don't exist!"),
 
                 else => @compileError(std.fmt.comptimePrint("No animal starts with '{c}'!", .{char})),
             },
@@ -59,7 +59,7 @@ fn makeCreature(comptime count: usize, comptime fmt: []const u8) [count]Animal {
                     animals[next_animal] = .Llama;
                     next_animal += 1;
                     // 这里缺少了一些东西。当我们完成一只驼羊后，我们需要准备好“重新开始”一种新动物...
-                    ???
+                    state = .start;
                 },
 
                 else => @compileError("Only llamas start with 'l'!"),

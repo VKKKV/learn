@@ -51,7 +51,7 @@ pub fn main() void {
     // 我们确实有一个长度……你之前实际上已经解决过这个问题了！
     //
     // 这是一个巨大的提示：你还记得如何进行切片操作吗？
-    const printable = ???;
+    const printable = foo.data[0..foo.length];
 
     print("{s}\n", .{printable});
 }
