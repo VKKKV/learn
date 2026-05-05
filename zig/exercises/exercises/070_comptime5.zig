@@ -110,8 +110,8 @@ fn isADuck(possible_duck: anytype) bool {
     //
     // 请确保 MyType 同时具有 waddle() and quack() 方法：
     const MyType = @TypeOf(possible_duck);
-    const walks_like_duck = ???;
-    const quacks_like_duck = ???;
+    const walks_like_duck = @hasDecl(MyType, "waddle");
+    const quacks_like_duck = @hasDecl(MyType, "quack");
 
     const is_duck = walks_like_duck and quacks_like_duck;
 

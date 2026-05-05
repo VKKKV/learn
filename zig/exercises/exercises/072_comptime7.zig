@@ -27,7 +27,7 @@ pub fn main() void {
     // 在这里，我们希望在编译时循环遍历字符串中的每个“指令”。
     //
     // 请修复此代码，使其每个“指令”循环一次：
-    ??? (i < instructions.len) : (???) {
+    inline while (i < instructions.len) : (i+=3) {
 
         // 这将从“指令”中获取数字。你能弄清楚为什么我们要从中减去 '0' 吗？
         const digit = instructions[i + 1] - '0';

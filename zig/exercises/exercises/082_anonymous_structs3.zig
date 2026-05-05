@@ -71,13 +71,13 @@ fn printTuple(tuple: anytype) void {
     //         @typeInfo(Circle).@"struct".fields
     //
     // 这将是一个 StructField 数组。
-    const fields = ???;
+    const fields = @typeInfo(@TypeOf(tuple)).@"struct".fields;
 
     // 2. 遍历每个字段。这必须在编译时完成。
     //
     //     提示：还记得“内联”（inline）循环吗？
     //
-    for (fields) |field| {
+    inline for (fields) |field| {
         // 3. 打印字段的名称、类型和值。
         //
         //     本循环中的每个 'field' 是以下之一：
@@ -109,9 +109,9 @@ fn printTuple(tuple: anytype) void {
         // 如果它是一个值，它会寻找数据。
         //
         print("\"{s}\"({any}):{any} ", .{
-            field.???,
-            field.???,
-            ???,
+            field.name,
+            field.type,
+            @field(tuple, field.name),
         });
     }
 }

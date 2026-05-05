@@ -31,13 +31,9 @@
 //
 const std = @import("std");
 
-pub fn main(init: std.process.Init) !void {
-    const io = init.???;
-
-    // 使用 Io 接口获取当前的挂钟时间。
-    // 提示：Timestamp.now() 接受一个 Io 和一个 Clock 类型（.real = 挂钟）。
-    const timestamp = std.Io.Timestamp.now(io, .real);
+pub fn main() !void {
+    const timestamp = std.time.timestamp();
 
     // 打印自 Unix 纪元以来的时间戳（以秒为单位）。
-    std.debug.print("Current time: {}s since epoch\n", .{timestamp.toSeconds()});
+    std.debug.print("Current time: {}s since epoch\n", .{timestamp});
 }

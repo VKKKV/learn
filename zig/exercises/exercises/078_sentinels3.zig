@@ -16,7 +16,7 @@ pub fn main() void {
     const data: [*]const u8 = "Weird Data!";
 
     // 请将 'data' 转换为 'printable'：
-    const printable: [*:0]const u8 = ???;
+    const printable: [*:0]const u8 = @ptrCast(data);
 
     print("{s}\n", .{printable});
 }

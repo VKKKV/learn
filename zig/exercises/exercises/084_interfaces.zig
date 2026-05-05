@@ -92,7 +92,7 @@ pub fn main() !void {
     std.debug.print("=== Doctor Zoraptera's Insect Report ===\n", .{});
     for (my_insects) |insect| {
         // 快完成了！我们想在这里通过一次方法调用来 print() 每种昆虫。
-        ???
+        insect.print();
     }
 }
 

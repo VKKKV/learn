@@ -42,7 +42,11 @@ const Path = struct {
 //
 // 请填写这个函数的函数体！
 fn makePath(from: *Place, to: *Place, dist: u8) Path {
-
+    return Path{
+        .from = from,
+        .to = to,
+        .dist = dist,
+    };
 }
 
 // 使用我们的新函数，这些路径定义现在在我们的程序中占用的空间大大减少了！

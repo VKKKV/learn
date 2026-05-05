@@ -31,8 +31,8 @@ pub fn main() void {
 //     1) 保证在编译时已知。
 //     2) 设置类型为 T 的数组的大小（即我们正在创建并返回的序列）。
 //
-fn makeSequence(comptime T: type, ??? size: usize) [???]T {
-    var sequence: [???]T = undefined;
+fn makeSequence(comptime T: type, comptime size: usize) [size]T {
+    var sequence: [size]T = undefined;
     var i: usize = 0;
 
     while (i < size) : (i += 1) {
