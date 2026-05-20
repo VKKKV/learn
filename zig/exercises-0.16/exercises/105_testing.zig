@@ -78,5 +78,5 @@ test "divide" {
 
     // 现在我们测试如果我们将零作为分母传递，函数是否返回错误。
     // 但是需要测试哪个错误？
-    try testing.expectError(error.???, divide(15, 0));
+    try testing.expectError(error.DivisionByZero, divide(15, 0));
 }

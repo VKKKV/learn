@@ -1,4 +1,4 @@
-// TODO
+//
 // 既然我们已经知道如何获取 Io 值，那就让我们用它来进行异步执行吧！
 //
 // io.async() 启动一个函数并返回一个 Future。在对其调用 .await() 之前，结果不一定可用：
@@ -27,15 +27,17 @@
 const std = @import("std");
 const print = std.debug.print;
 
-pub fn main() !void {
-    // 异步启动 computeAnswer。
-    var future = std.Thread.spawn(.{}, computeAnswer, .{ 6, 7 });
-    defer _ = future.join(); // 安全网
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+
+    // Launch computeAnswer asynchronously.
+    var future = io.async(computeAnswer, .{ 6, 7 });
+    defer _ = future.cancel(io); // always clean up!
 
     print("Computing... ", .{});
 
     // 现在收集结果。Future 上的哪个方法可以给我们结果值，并阻塞直到结果准备好？
-    const answer = future.await();
+    const answer = future.result;
 
     print("The answer is: {}\n", .{answer});
 }

@@ -32,7 +32,7 @@ pub fn main(init: std.process.Init) !void {
 
     // 等待所有任务完成。
     // 哪个 Group 方法会阻塞直到所有任务完成？
-    try group.???(io);
+    try group.await(io);
 
     print("All tasks finished!\n", .{});
 }

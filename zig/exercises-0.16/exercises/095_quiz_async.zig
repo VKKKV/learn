@@ -48,7 +48,7 @@ const GardenWeather = struct {
     fn addReading(self: *GardenWeather, io: std.Io, reading: Reading) void {
         // Bug 1: 收集器在修改共享状态之前需要锁定。
         // 哪种 Mutex 方法可以获取锁？
-        self.mutex.???(io) catch return;
+        self.mutex.lock(io) catch return;
         defer self.mutex.unlock(io);
 
         switch (reading.sensor_type) {
@@ -74,7 +74,7 @@ pub fn main(init: std.process.Init) !void {
     // Bug 2: 收集器需要保证的并发。
     // 哪种方法可以确保独立的并发单元？
     // (别忘了：它可能会失败！)
-    var collector_future = try io.???(collector, .{ io, &queue, &weather });
+    var collector_future = try io.concurrent(collector, .{ io, &queue, &weather });
     defer _ = collector_future.cancel(io);
 
     // 传感器组：传感器可以使用 async —— 它们只需要运行即可，
@@ -87,22 +87,22 @@ pub fn main(init: std.process.Init) !void {
 
     // Bug 3: 等待所有传感器完成发送读数。
     // 哪种 Group 方法会阻塞直到所有任务完成？
-    try sensors.???(io);
+    try sensors.await(io);
 
     // 所有传感器已完成 —— 关闭队列，以便收集器知道
     // 不再有数据。
     queue.close(io);
 
     // Bug 4: 我们如何等待收集器排空剩余的队列？
-    _ = collector_future.???(io);
+    _ = collector_future.await(io);
 
     // 现在编写花园报告。这很关键 —— 它绝不能
     // 被中断，即使有人试图取消我们！
     //
     // Bug 5: 保护此部分不被取消。
     // 哪种 Io 方法可以交换取消保护状态？
-    const old_protection = io.???(.blocked);
-    defer _ = io.???(old_protection);
+    const old_protection = io.swapCancelProtection(.blocked);
+    defer _ = io.swapCancelProtection(old_protection);
 
     printGardenReport(&weather);
 }
@@ -124,7 +124,7 @@ fn sensor(
 
         // Bug 6: 将读数发送到队列中。
         // 哪种 Queue 方法可以发送单个元素？
-        queue.???(io, reading) catch return;
+        queue.putOne(io, reading) catch return;
     }
 }
 

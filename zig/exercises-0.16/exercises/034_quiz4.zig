@@ -9,8 +9,9 @@ const std = @import("std");
 
 const NumError = error{IllegalNumber};
 
-pub fn main() !void {
-    var stdout_writer = std.fs.File.stdout().writer(&.{});
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    var stdout_writer = std.Io.File.stdout().writer(io, &.{});
 
     const stdout = &stdout_writer.interface;
 

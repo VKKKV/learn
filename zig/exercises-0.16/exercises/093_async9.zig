@@ -60,10 +60,10 @@ pub fn main(init: std.process.Init) !void {
 
     // 启动两个工作者，每个搜索数组的一半。
     // 记住，我们希望它们被保证是独立的并发单元。
-    var f1 = ???(searchThreshold, .{ io, data[0..mid], threshold, 0, 0, &queue });
+    var f1 = try io.concurrent(searchThreshold, .{ io, data[0..mid], threshold, 0, 0, &queue });
     defer _ = f1.cancel(io);
 
-    var f2 = ???(searchThreshold, .{ io, data[mid..], threshold, mid, 1, &queue });
+    var f2 = try io.concurrent(searchThreshold, .{ io, data[mid..], threshold, mid, 1, &queue });
     defer _ = f2.cancel(io);
 
     // 等待第一个结果。

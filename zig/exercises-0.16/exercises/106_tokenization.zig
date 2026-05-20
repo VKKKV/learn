@@ -107,7 +107,7 @@ pub fn main() !void {
     ;
 
     // 现在是分词器，但这里我们需要什么？
-    var it = std.mem.tokenizeAny(u8, poem, ???);
+    var it = std.mem.tokenizeAny(u8, poem," ,;.!\n");
 
     // 打印所有单词并计数
     var cnt: usize = 0;

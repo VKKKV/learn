@@ -80,12 +80,12 @@ pub fn main() !void {
         defer handle.join();
 
         // 第二个线程
-        const handle2 = try std.Thread.spawn(.{}, thread_function, .{-4}); // 这不对吧？
+        const handle2 = try std.Thread.spawn(.{}, thread_function, .{4}); // 这不对吧？
         defer handle2.join();
 
         // 第三个线程
         const handle3 = try std.Thread.spawn(.{}, thread_function, .{3});
-        defer ??? // <-- 缺少了一些东西
+        defer handle3.join(); // <-- 缺少了一些东西
 
         // 线程启动后，它们并行运行，我们仍然可以在中间做一些工作。
         var io_instance: std.Io.Threaded = .init_single_threaded;

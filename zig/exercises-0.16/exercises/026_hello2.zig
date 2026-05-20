@@ -12,19 +12,12 @@ const std = @import("std");
 // 你可以在此处找到更多信息：
 // https://ziglang.org/documentation/master/#Inferred-Error-Sets
 //
-// pub fn main(init: std.process.Init) !void {
-// 0.15+
-pub fn main() !void {
-    // 1. 获取 stdout 文件句柄
-    const file = std.fs.File.stdout();
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
 
-    // 2. 创建一个带缓冲区的 writer (例如，1024 字节)
-    // 默认缓冲：新的 I/O 子系统需要缓冲区以尽量减少昂贵的系统调用。
-    // 如果你不需要缓冲区，可以传递一个空切片 (&.{}), 但这会比较慢。
-    // var buffer: [1024]u8 = undefined;
-    var stdout_writer = file.writer(&.{});
-
-    // 3. 访问接口并打印
+    var stdout_writer = std.Io.File.stdout().writer(io, &.{});
+    // ...and extract its interface so we can print() to it.
     const stdout = &stdout_writer.interface;
+
     try stdout.print("Hello world!\n", .{});
 }

@@ -60,8 +60,8 @@ pub fn main() !void {
         defer handle1.join();
 
         // 第二个计算负数的线程。
-        ???
-        
+        const handle2 = try std.Thread.spawn(.{}, thread_pi, .{ &pi_minus, -5, count });
+        defer handle2.join();
     }
     // 这里我们将结果相加。
     std.debug.print("PI ≈ {d:.8}\n", .{4 + pi_plus - pi_minus});

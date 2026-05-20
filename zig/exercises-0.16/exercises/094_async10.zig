@@ -49,8 +49,8 @@ fn importantTask(io: std.Io) []const u8 {
 
     // 保护此部分不被取消。
     // 哪种方法可以交换取消保护状态？
-    const old = io.???(.blocked);
-    defer _ = io.???(old);
+    const old = io.swapCancelProtection(.blocked);
+    defer _ = io.swapCancelProtection(old);
 
     // 即使我们在休眠期间被取消，由于保护处于激活状态，
     // 这个休眠也“不会”返回 error.Canceled！

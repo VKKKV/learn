@@ -39,7 +39,7 @@ pub fn main(init: std.process.Init) !void {
 
     // 我们不想等 10 秒！
     // 哪个 Future 方法会请求取消“并”返回结果？
-    const result = future.???(io);
+    const result = future.cancel(io);
 
     print("Task returned: {}\n", .{result});
 }

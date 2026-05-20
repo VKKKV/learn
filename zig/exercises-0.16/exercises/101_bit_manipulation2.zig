@@ -58,5 +58,5 @@ fn isPangram(str: []const u8) bool {
     // 如果是这样，我们就知道给定的字符串是一个全字母句
     //
     // 但是我们需要比较什么？
-    return bits == 0x..???;
+    return bits == 0x3FFFFFF; // (1 << 26) - 1
 }

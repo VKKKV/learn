@@ -48,7 +48,7 @@ pub fn main(init: std.process.Init) !void {
 
     // 等待第一个完成者。
     // 哪个 Select 方法返回第一个完成的结果？
-    const winner = try sel.???();
+    const winner = try sel.await();
 
     switch (winner) {
         .hare => |msg| print("Hare: {s}\n", .{msg}),

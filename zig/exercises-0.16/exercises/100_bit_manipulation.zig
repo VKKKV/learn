@@ -70,7 +70,7 @@ pub fn main() !void {
     y ^= x;
 
     // 这里必须写什么？
-    ???;
+    x ^= y;
 
     print("x = {b}; y = {b}\n", .{ x, y });
 }

@@ -43,7 +43,7 @@ fn producer(io: std.Io, queue: *std.Io.Queue(u32)) void {
     // 将数字 1 到 10 发送到队列中。
     for (1..11) |i| {
         // 哪种 Queue 方法会发送单个元素，并在已满时阻塞？
-        queue.???(io, @intCast(i)) catch return;
+        queue.putOne(io, @intCast(i)) catch return;
     }
     // 发信号表示我们已完成发送。
     queue.close(io);

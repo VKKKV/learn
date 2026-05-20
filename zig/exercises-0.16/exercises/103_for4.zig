@@ -32,7 +32,7 @@ pub fn main() void {
     const hex_nums = [_]u8{ 0xb, 0x2a, 0x77 };
     const dec_nums = [_]u8{ 11, 42, 119 };
 
-    for (hex_nums, ???) |hn, ???| {
+    for (hex_nums, dec_nums) |hn, dn| {
         if (hn != dn) {
             print("Uh oh! Found a mismatch: {d} vs {d}\n", .{ hn, dn });
             return;
@@ -43,3 +43,18 @@ pub fn main() void {
 }
 //
 // 你可能想知道如果两个列表中的一个比另一个长会发生什么？试试看！
+//
+// 103_for4.zig:35:5: error: non-matching for loop lengths
+//     for (hex_nums, dec_nums) |hn, dn| {
+//     ^~~
+// 103_for4.zig:35:10: note: length 3 here
+//     for (hex_nums, dec_nums) |hn, dn| {
+//          ^~~~~~~~
+// 103_for4.zig:35:20: note: length 4 here
+//     for (hex_nums, dec_nums) |hn, dn| {
+//                    ^~~~~~~~
+// referenced by:
+//     callMain [inlined]: /usr/lib/zig/std/start.zig:698:59
+//     callMainWithArgs [inlined]: /usr/lib/zig/std/start.zig:638:20
+//     posixCallMainAndExit: /usr/lib/zig/std/start.zig:590:38
+//     2 reference(s) hidden; use '-freference-trace=5' to see all references

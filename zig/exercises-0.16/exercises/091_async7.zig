@@ -49,8 +49,8 @@ fn increment(io: std.Io, state: *SharedState, times: u32) void {
     for (0..times) |_| {
         // 在修改共享状态之前获取锁。
         // 哪种 Mutex 方法会阻塞直到获得锁？
-        state.mutex.??? catch return;
-        defer state.mutex.unlock(); // <-- 这里缺少了什么？
+        state.mutex.lock(io) catch return;
+        defer state.mutex.unlock(io); // <-- 这里缺少了什么？
 
         // 休眠以让其他任务在此期间有机会运行。
         // 我们这样做只是为了让非确定性更加明显。

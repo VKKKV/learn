@@ -45,7 +45,7 @@ pub fn main() void {
 
     // 我们想让我们的列表从 1 而不是 0 开始编号。
     // 我们该怎么做？
-    for (roles, gold, experience, ???) |c, g, e, i| {
+    for (roles, gold, experience, 1..) |c, g, e, i| {
         const role_name = switch (c) {
             .wizard => "Wizard",
             .thief => "Thief",

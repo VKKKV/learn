@@ -49,7 +49,7 @@ const std = @import("std");
 pub fn main() void {
 
     // 我想要打印 1 到 20 之间所有“不”能被 3 或 5 整除的数字。
-    for (???) |n| {
+    for (1..21) |n| {
 
         // '%' 符号是“取模” (modulo) 运算符，它
         // 返回除法后的余数。
@@ -61,7 +61,7 @@ pub fn main() void {
     std.debug.print("\n", .{});
 
     // 让我们也打印从 1 到 15 的每个数字
-    for (???) |n| {
+    for (1..16) |n| {
         std.debug.print("{} ", .{n});
     }
     std.debug.print("\n", .{});

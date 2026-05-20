@@ -59,7 +59,7 @@ pub fn main() !void {
     const allocator = arena.allocator();
 
     // 为此数组分配内存
-    const avg: []f64 = ???;
+    const avg: []f64 = try allocator.alloc(f64, arr.len);
 
     runningAverage(arr, avg);
     std.debug.print("Running Average: ", .{});
