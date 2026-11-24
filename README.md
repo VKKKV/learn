@@ -2,7 +2,7 @@
 
 Public learning index and practice repository.
 
-This repo is intentionally public. It contains code exercises, toy projects, cheatsheets, and links to learning material. Do not commit secrets, private notes, credentials, API keys, tokens, host inventory, or personal operational details here.
+This repo is intentionally public. It contains code exercises, toy projects, and links to learning material. Do not commit secrets, private notes, credentials, API keys, tokens, host inventory, or personal operational details here.
 
 For long-term private knowledge, use the private knowledge base:
 
@@ -14,8 +14,8 @@ For long-term private knowledge, use the private knowledge base:
 ### Algorithms and problem solving
 
 - `leetCode/` — algorithm practice.
-  - `leetCode/hot100/` — LeetCode Hot 100 index with 100 Python files, 100 C files, and Chinese `solve-*.md` explanations.
-- `number-theory/` — number theory exercises and scripts.
+  - `leetCode/hot100/` — LeetCode Hot 100: 100 Python files, 100 C files, and `solve-*.md` notes (one-line 思路 plus a complexity placeholder).
+- `number-theory/` — 34 Typst notes, from congruence basics to Pell equations; Markdown copies live in the private KB.
 
 ### Low-level and systems
 
@@ -35,7 +35,12 @@ For long-term private knowledge, use the private knowledge base:
 
 - `python/` — Python scripts and security-oriented practice.
 - `angr_ctf/` — angr CTF exercises.
-- `cheatsheet/` — public command/reference notes for Bash, Pwntools, and tshark.
+
+### Cheat sheets (linked, not vendored)
+
+- Bash: https://github.com/skywind3000/awesome-cheatsheets
+- Pwntools: https://github.com/Gallopsled/pwntools
+- tshark: https://gist.github.com/githubfoam/6c9e07f95c2eb03ec4ae9709252c713f
 
 ### Graphics, documents, and media
 

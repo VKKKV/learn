@@ -1,5 +1,9 @@
 from Crypto.PublicKey import RSA
 
+# Key material is not stored in this public repo.
+# Files live in the private KB: 20-areas/security/assets/cryptohack-rsa/
+# Notes: 20-areas/security/ctf/rsa-key-material-parsing.md
+
 """
 :Keywords:
   n : integer

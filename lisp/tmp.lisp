@@ -1,4 +1,0 @@
-(format t "Hello world~%")
-
-
-

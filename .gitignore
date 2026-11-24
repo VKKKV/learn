@@ -1,5 +1,33 @@
+# build caches
 target/
 __pycache__/
 *.py[cod]
 .venv/
+.zig-cache/
 .DS_Store
+
+# compiled artifacts
+*.o
+*.spv
+*.class
+.gdb_history
+
+# assembly practice: keep sources only
+assemble/AT&TLearn/**
+!assemble/AT&TLearn/**/
+!assemble/AT&TLearn/**/*.s
+assemble/hello/**
+!assemble/hello/**/
+!assemble/hello/**/*.asm
+
+# vulnerable-binary practice: keep sources only
+c/vuln/**
+!c/vuln/**/
+!c/vuln/**/*.c
+!c/vuln/**/*.py
+!c/vuln/**/*.md
+
+# challenge key material stays in the private knowledge base
+python/cryptohack/*.pem
+python/cryptohack/*.der
+python/cryptohack/*.pub
