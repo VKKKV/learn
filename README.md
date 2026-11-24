@@ -1,69 +1,79 @@
 # Learn
 
-Public learning index and practice repository.
+Public learning index and practice repository: code exercises, small projects, and links to
+external material.
 
-This repo is intentionally public. It contains code exercises, toy projects, and links to learning material. Do not commit secrets, private notes, credentials, API keys, tokens, host inventory, or personal operational details here.
+Everything here is public-safe. Do not commit secrets, credentials, API keys, tokens, personal
+notes, host inventory, machine paths, or operational details. Long-form private notes live in a
+separate private repository, not here.
 
-For long-term private knowledge, use the private knowledge base:
-
-- Local path: `/home/user/code/knowledge`
-- This repo can link to public summaries, but sensitive details belong in the private KB.
-
-## Public index
+## Index
 
 ### Algorithms and problem solving
 
-- `leetCode/` — algorithm practice.
-  - `leetCode/hot100/` — LeetCode Hot 100: 100 Python files, 100 C files, and `solve-*.md` notes (one-line 思路 plus a complexity placeholder).
-- `number-theory/` — 34 Typst notes, from congruence basics to Pell equations; Markdown copies live in the private KB.
+- `leetCode/hot100/` — LeetCode Hot 100, one file per problem named by slug: 100 Python
+  solutions and 54 C solutions. `README.md` is the problem index (title / slug / category /
+  difficulty).
+- `leetCode/` — seven earlier solutions (C++/C/Python) for two-sum, add-two-numbers,
+  longest-substring, longest-palindrome, and median-of-two-arrays, kept as alternative
+  implementations.
+- `number-theory/` — 34 Typst notes, from congruence basics through CRT, Möbius inversion,
+  Du Jiao sieve, and Pell equations. Rendered with the shared layout in `typst/template.typ`.
 
 ### Low-level and systems
 
-- `assemble/` — x86-64 assembly experiments and notes.
-- `c/` — C basics and small practice programs.
-- `rust/` — Rust learning projects, including CLI and language-feature exercises.
-- `zig/` — Zig learning material and exercises.
-- `qemu/` — virtualization setup experiments.
+- `assemble/` — x86-64 assembly practice: AT&T-syntax register/memory exercises, a hello-world
+  build, and Intel-syntax examples.
+- `c/` — C basics (`p1`–`p5`) plus two small vulnerability labs under `c/vuln/`.
+- `rust/` — Rust experiments: ownership, pointers, formatting, doc-comments, minigrep, and two
+  larger scratch crates.
+- `zig/` — Ziglings 0.16 (108 finished exercises, 8 still unsolved under `exercises/unsolved/`)
+  and a language-feature scratchpad.
+- `angr_ctf/` — 17 angr symbolic-execution challenges, each directory holding the upstream
+  binary, scaffold, and solution script.
 
 ### Web, backend, and smart contracts
 
-- `go/` — Go / Gin practice and URL shortener experiments.
-- `javascript/` — JavaScript experiments and browser/UI demos.
-- `solidity/` — Ethereum smart contract learning projects.
+- `go/` — Go language exercises, a Gin hello-world, and a URL-shortener experiment.
+- `javascript/` — mouse-follower cursor effect extracted from a theme; see its own README for
+  the source and behaviour notes.
+- `solidity/` — Ethereum contract exercises: storage, structs, inheritance, and a fund-me
+  example.
 
-### Python, CTF, and security practice
+### Python and security practice
 
-- `python/` — Python scripts and security-oriented practice.
-- `angr_ctf/` — angr CTF exercises.
+- `python/` — CryptoHack scripts, Scapy experiments, Z3 examples, and a small Flask upload demo.
+- `forge/` — Minecraft Forge mod: blocks, items, entities with animations, datagen, custom
+  recipes, and a polishing-station GUI.
 
-### Cheat sheets (linked, not vendored)
+### Graphics, documents, and media
+
+- `glsl/` — fragment and compute shader experiments (triangle, noise, weather effects).
+- `matplotlib/` — plotting examples.
+- `latex/`, `typst/` — document experiments; `typst/template.typ` and
+  `typst/install-template.sh` provide the shared math-note layout used by `number-theory/`.
+- `strudel/` — live-coding music experiment.
+
+### Language scratchpads
+
+- `java/` — concurrency experiment.
+- `lisp/`, `lua/` — language basics.
+
+## External cheat sheets
 
 - Bash: https://github.com/skywind3000/awesome-cheatsheets
 - Pwntools: https://github.com/Gallopsled/pwntools
 - tshark: https://gist.github.com/githubfoam/6c9e07f95c2eb03ec4ae9709252c713f
 
-### Graphics, documents, and media
-
-- `glsl/` — shader programming notes and examples.
-- `matplotlib/` — plotting examples.
-- `latex/` — LaTeX experiments.
-- `typst/` — Typst document experiments.
-- `strudel/` — live-coding music experiments.
-- `forge/` — Minecraft modding experiments.
-
-### Language scratchpads
-
-- `java/` — Java concurrency experiments.
-- `lisp/` — Lisp basics.
-- `lua/` — Lua basics.
-
 ## Repository policy
 
 - Keep filenames and directory names public-safe.
 - Prefer English filenames and directory names.
-- Write public README files as indexes, not private journals.
-- If a note mentions private infrastructure, credentials, unpublished writing, personal workflow details, or anything not meant for a public repository, move it to `/home/user/code/knowledge` instead.
-- Generated caches and build outputs should stay untracked.
+- Write README files as indexes, not private journals.
+- Anything mentioning private infrastructure, credentials, unpublished writing, personal
+  workflow details, or machine-specific configuration belongs in the private knowledge base,
+  not here.
+- Generated caches and build outputs stay untracked; only sources are committed.
 
 ## Quick checks
 

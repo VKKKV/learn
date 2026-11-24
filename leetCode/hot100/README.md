@@ -1,6 +1,6 @@
 # LeetCode Hot 100
 
-本目录按英文 slug 存放每题 Python/C 解法，并用中文 `solve-*.md` 解释思路。
+本目录按英文 slug 存放解法：100 个 Python 文件，54 个 C 文件。下面的列表是题目索引（中文名 / slug / 分类 / 难度）。
 
 1. 两数之和 / two-sum / hash / 简单
 2. 字母异位词分组 / group-anagrams / hash / 中等
