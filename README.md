@@ -7,7 +7,6 @@ This repo is intentionally public. It contains code exercises, toy projects, che
 For long-term private knowledge, use the private knowledge base:
 
 - Local path: `/home/user/code/knowledge`
-- Private remote: `git@github.com:k/knowledge.git`
 - This repo can link to public summaries, but sensitive details belong in the private KB.
 
 ## Public index
